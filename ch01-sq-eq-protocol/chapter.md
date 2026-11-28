@@ -91,7 +91,7 @@ client <--nextEvent()---------------[EQ]<-- emit(id=7, TurnStarted)
                                           <-- emit(id=7, TurnComplete / Error)
 ```
 
-**与其他章节的关系**：这是全书的地基协议——第 2 章的 `CodexThread` 只是在这条总线外面包一层「会话身份证」（叠加而非替换）；第 4 章的 `run_turn` 才是坐在 Agent 一侧、真正决定往 EQ 里塞什么事件的引擎代码。
+**与其他章节的关系**：这是全书的地基协议——第 2 章的 `CodexThread` 只是在这条总线外面包一层「会话身份证」（叠加而非替换）；第 5 章的 `run_turn` 才是坐在 Agent 一侧、真正决定往 EQ 里塞什么事件的引擎代码。
 
 **常见误解**：以为 `submit` 之后能像 `await fetch()` 一样直接拿到"最终答案" → 正确理解是 `submit` 只负责挂号入队，多阶段结果要靠反复 `nextEvent()` 按同一个 `id` 收，失败也是一个 `EventMsg::Error` 事件，而不是 `nextEvent()` 抛异常。
 

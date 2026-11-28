@@ -39,7 +39,8 @@ for d in "$ROOT"/ch*/code; do
   [[ -d "$d" ]] || continue
   name="$(basename "$(dirname "$d")")"
   case "$name" in
-    ch12-mini-cli) run_one "$d" --yes "list files" ;;
+    ch22-mini-cli) run_one "$d" --yes "list files" ;;
+    ch23-live-loop) echo "SKIP $name (needs DEEPSEEK_API_KEY; run by hand)" ;;
     *) run_one "$d" ;;
   esac
 done

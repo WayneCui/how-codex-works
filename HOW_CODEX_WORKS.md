@@ -17,18 +17,29 @@ cd ch01-sq-eq-protocol/code && npm start
 
 ## 目录
 
-- [第 01 章 SQ/EQ 协议](./ch01-sq-eq-protocol/chapter.md)
-- [第 02 章 CodexThread](./ch02-codex-thread/chapter.md)
-- [第 03 章 Model stream](./ch03-model-stream/chapter.md)
-- [第 04 章 run_turn 主循环](./ch04-turn-loop/chapter.md)
-- [第 05 章 工具契约](./ch05-tool-contract/chapter.md)
-- [第 06 章 Shell / Exec](./ch06-shell-exec/chapter.md)
-- [第 07 章 审批管道](./ch07-approvals/chapter.md)
-- [第 08 章 沙箱策略](./ch08-sandbox-policy/chapter.md)
-- [第 09 章 AGENTS.md 上下文](./ch09-agents-md-context/chapter.md)
-- [第 10 章 Rollout JSONL](./ch10-rollout-jsonl/chapter.md)
-- [第 11 章 Compact](./ch11-compact/chapter.md)
-- [第 12 章 迷你 CLI](./ch12-mini-cli/chapter.md)
+- [第 1 章 SQ/EQ 协议](./ch01-sq-eq-protocol/chapter.md)
+- [第 2 章 CodexThread](./ch02-codex-thread/chapter.md)
+- [第 3 章 app server](./ch03-app-server/chapter.md)
+- [第 4 章 Model stream](./ch04-model-stream/chapter.md)
+- [第 5 章 run_turn 主循环](./ch05-turn-loop/chapter.md)
+- [第 6 章 Prompt 装配](./ch06-prompt-assembly/chapter.md)
+- [第 7 章 SSE 事件](./ch07-model-stream-events/chapter.md)
+- [第 8 章 重试](./ch08-retry-error-recovery/chapter.md)
+- [第 9 章 工具契约](./ch09-tool-contract/chapter.md)
+- [第 10 章 命令分级](./ch10-exec-policy/chapter.md)
+- [第 11 章 审批](./ch11-approvals/chapter.md)
+- [第 12 章 Guardian](./ch12-guardian/chapter.md)
+- [第 13 章 沙箱策略](./ch13-sandbox-policy/chapter.md)
+- [第 14 章 Shell / Exec](./ch14-shell-exec/chapter.md)
+- [第 15 章 沙箱外重试](./ch15-sandbox-retry/chapter.md)
+- [第 16 章 apply_patch](./ch16-apply-patch/chapter.md)
+- [第 17 章 工具结果回注](./ch17-tool-results-to-sampling/chapter.md)
+- [第 18 章 MCP](./ch18-mcp-tools/chapter.md)
+- [第 19 章 AGENTS.md](./ch19-agents-md-context/chapter.md)
+- [第 20 章 Rollout JSONL](./ch20-rollout-jsonl/chapter.md)
+- [第 21 章 Compact](./ch21-compact/chapter.md)
+- [第 22 章 迷你 CLI](./ch22-mini-cli/chapter.md)
+- [第 23 章 实况闭环](./ch23-live-loop/chapter.md)
 
 ---
 
@@ -45,11 +56,13 @@ Event Queue (EQ)       ◀──增量事件──────  Agent
 
 ```text
 CodexThread（会话 façade）
-  → Model stream（Responses 风格事件）
-    → run_turn（真正的引擎）
-      → Tools → Exec → Approvals → Sandbox
-        → AGENTS.md 注入 → Rollout 落盘 → Compact
-          → Mini CLI 拼装
+  → app server（turn/start）
+    → run_turn
+      → Prompt → SSE → 重试
+        → 命令分级 → 审批 → Guardian → 沙箱 → shell / apply_patch
+          → 结果回注 → MCP
+            → AGENTS.md → Rollout → Compact
+              → 迷你 CLI → 实况闭环
 ```
 
 UI（TUI/IDE）只是 SQ/EQ 的又一个入口。
@@ -75,16 +88,27 @@ UI（TUI/IDE）只是 SQ/EQ 的又一个入口。
 |----|------------------|
 | 01 | SQ/EQ 是异步双队列，不是「函数直接返回最终答案」。 |
 | 02 | CodexThread 隐藏队列细节，暴露会话级 API。 |
-| 03 | Model 侧产出增量事件流，供 turn 消费。 |
-| 04 | 一个 turn = 模型 ↔ 工具的多轮，直到停。 |
-| 05 | 工具先有 schema/router，再挂 shell 等实现。 |
-| 06 | Exec 要处理 spawn、合并输出与截断。 |
-| 07 | 审批是独立管道：拒绝则不进入危险 Exec。 |
-| 08 | SandboxPolicy 在执行前改写约束。 |
-| 09 | AGENTS.md 有界发现与注入，防上下文爆炸。 |
-| 10 | Rollout JSONL 支持审计与 resume。 |
-| 11 | Compact 在超预算时折叠历史。 |
-| 12 | Mini CLI 把以上层叠成可交互容器（可用 `--yes` 一次性跑）。 |
+| 03 | CLI / TUI 用 app server 把 `turn/start` 送进 core。 |
+| 04 | Model 侧产出增量事件流，供 turn 消费。 |
+| 05 | 一个 turn = 模型 ↔ 工具的多轮，直到停。 |
+| 06 | 每次采样前，历史、工具契约和 base instructions 装进 Prompt。 |
+| 07 | SSE 字节流解析成文本 delta、工具调用和完成。 |
+| 08 | 流失败按错误种类重试，上下文超限不重试。 |
+| 09 | 工具先有 schema/router，再挂实现。 |
+| 10 | 命令先分成 Allow / Prompt / Forbidden，再决定问不问。 |
+| 11 | 审批是独立管道：拒绝则不进入执行。 |
+| 12 | Guardian 可以代替用户做这次复查。 |
+| 13 | SandboxPolicy 在执行前改写约束。 |
+| 14 | Shell 要处理 spawn、合并输出与截断。 |
+| 15 | 沙箱拒绝后，满足条件才到沙箱外再跑一次。 |
+| 16 | apply_patch 先判断自动落地、询问或拒绝。 |
+| 17 | 工具结果写回历史，触发下一次采样。 |
+| 18 | MCP 工具用 `mcp__` 名字走进同一条分发。 |
+| 19 | AGENTS.md 有界发现与注入。 |
+| 20 | Rollout JSONL 支持审计与 resume。 |
+| 21 | Compact 在超预算时折叠历史。 |
+| 22 | 迷你 CLI 把以上层叠成可交互容器（可用 `--yes` 一次性跑）。 |
+| 23 | 同一条链打到真实模型。 |
 
 ---
 
@@ -93,9 +117,9 @@ UI（TUI/IDE）只是 SQ/EQ 的又一个入口。
 | 章 | 心智模型（一句话类比） |
 |----|----------------------|
 | 01 SQ/EQ 协议 | 餐厅「下单纸条 + 叫号出餐」：submit 只是挂号入队，结果要按 id 反复 nextEvent 领。 |
-| 04 run_turn 主循环 | 来回传话的谈判：模型提要求（function_call）就叫工具去办，直到模型说完才收尾成 TurnComplete。 |
-| 07 审批管道 | 机场安检口：危险命令要走独立的「申报 → 人工决策 → 放行/扣留」通道，与 Exec 本身解耦。 |
-| 08 沙箱策略 | 门禁卡分级：SandboxPolicy 在 spawn **前**编译成权限表，物理锁死能碰的房间，而非事后巡逻。 |
+| 05 run_turn 主循环 | 来回传话的谈判：模型提要求（function_call）就叫工具去办，直到模型说完才收尾成 TurnComplete。 |
+| 11 审批管道 | 机场安检口：危险命令要走独立的「申报 → 人工决策 → 放行/扣留」通道，与 Exec 本身解耦。 |
+| 13 沙箱策略 | 门禁卡分级：SandboxPolicy 在 spawn **前**编译成权限表，物理锁死能碰的房间，而非事后巡逻。 |
 
 ---
 
@@ -114,8 +138,8 @@ codex-rs/cli/ / tui/         # 入口
 
 ## 工程插章
 
-1. **先跑 ch01–ch04**：没有沙箱也能理解引擎。  
-2. **ch12 用 one-shot**：`npm start -- --yes "list files"`，避免交互挂起。  
+1. **先跑 ch01–ch05**：没有沙箱也能理解引擎。  
+2. **ch22 用 one-shot**：`npm start -- --yes "list files"`，避免交互挂起。  
 3. **对照 protocol 类型**：事件枚举比 UI 字符串稳定。  
 4. **Rollout 打开看一眼**：resume 是否可信取决于落盘是否完整。
 
@@ -125,7 +149,7 @@ codex-rs/cli/ / tui/         # 入口
 
 ```bash
 ./verify-all.sh
-# 期望：12/12 OK（ch12 以 --yes one-shot 冒烟）
+# 期望：22 章 OK，ch23 跳过（实况闭环要自己配密钥跑）
 ```
 
 *全文完。返回 [README.md](./README.md)。*

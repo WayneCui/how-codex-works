@@ -21,7 +21,7 @@
 | 概念 | 职责 |
 |------|------|
 | **Thread** | 长生命周期会话：settings、history、SQ/EQ、rollout |
-| **Turn** | 一次 `UserInput` 触发的模型采样循环（第 4 章详述） |
+| **Turn** | 一次 `UserInput` 触发的模型采样循环（第 5 章详述） |
 | **Submission** | 客户端意图：开始 turn、中断、改 settings… |
 | **Event** | Agent 对外广播的进度与终态 |
 
@@ -70,4 +70,4 @@ npx tsx src/index.ts
 
 ## 下一章预告
 
-Thread 有了，Turn 还需要**模型流**。下一章实现 `FauxModel.stream(prompt)`，把 Responses API 风格的 `ResponseEvent` 转成 `EventMsg` delta。
+Thread 有了。下一章看 CLI 和 TUI 怎样通过 app server 把一次 `turn/start` 送进这个会话。

@@ -3,7 +3,7 @@
 一套 step-by-step 电子书：每章讲清一个概念，并附**独立可运行的教学代码目录**。对照源码来自 [openai/codex](https://github.com/openai/codex)（本地：`agent-projects/codex`）。
 
 > 写法选择：**按调用链循序渐进**（而非 8000+ commit 逐条复述）。主线是  
-> `Protocol (SQ/EQ) → Thread → Model stream → Turn loop → Tools → Exec → Approvals → Sandbox → Context → Rollout → Compact → Mini CLI`。
+> `协议 → 会话 → app server → 采样 → 工具与安全 → 上下文 → 迷你 CLI → 实况闭环`。
 
 教学代码使用 **TypeScript**（与 How Pi Works / How Claude Code Works 同栈），真实实现以 **Rust**（`codex-rs/`）为准。
 
@@ -14,35 +14,33 @@
 
 ## 阅读顺序
 
-```
-ch01 SQ/EQ 协议          客户端与 Agent 的异步契约
-  → ch02 CodexThread     会话 façade（submit / nextEvent）
-    → ch03 Model stream  Responses 风格事件流
-      → ch04 Turn loop   真正的引擎：run_turn
-        → ch05 Tool 契约  Definition → Router → Result
-          → ch06 Shell    spawn + 截断
-            → ch07 Approvals  危险操作人工门
-              → ch08 Sandbox  策略变换后再执行
-                → ch09 AGENTS.md  有界上下文注入
-                  → ch10 Rollout  JSONL 真相来源
-                    → ch11 Compact  超预算压缩
-                      → ch12 Mini CLI  拼成完整容器
-```
+文件夹编号就是阅读顺序。
 
 | 章 | 目录 | 主题 |
 |----|------|------|
 | 1 | [ch01-sq-eq-protocol](./ch01-sq-eq-protocol/) | Submission Queue / Event Queue |
 | 2 | [ch02-codex-thread](./ch02-codex-thread/) | CodexThread 会话 façade |
-| 3 | [ch03-model-stream](./ch03-model-stream/) | Faux Model / ResponseStream |
-| 4 | [ch04-turn-loop](./ch04-turn-loop/) | `run_turn` 主循环 |
-| 5 | [ch05-tool-contract](./ch05-tool-contract/) | ToolDefinition + Router |
-| 6 | [ch06-shell-exec](./ch06-shell-exec/) | Shell spawn 与输出截断 |
-| 7 | [ch07-approvals](./ch07-approvals/) | ExecApproval 审批管道 |
-| 8 | [ch08-sandbox-policy](./ch08-sandbox-policy/) | SandboxPolicy 策略变换 |
-| 9 | [ch09-agents-md-context](./ch09-agents-md-context/) | AGENTS.md 发现与有界注入 |
-| 10 | [ch10-rollout-jsonl](./ch10-rollout-jsonl/) | Rollout JSONL 持久化 / resume |
-| 11 | [ch11-compact](./ch11-compact/) | Token 预算与 compact |
-| 12 | [ch12-mini-cli](./ch12-mini-cli/) | 迷你 CLI：全书汇总 |
+| 3 | [ch03-app-server](./ch03-app-server/) | app server：CLI / TUI 与 core |
+| 4 | [ch04-model-stream](./ch04-model-stream/) | ResponseStream 事件类型 |
+| 5 | [ch05-turn-loop](./ch05-turn-loop/) | `run_turn` 主循环 |
+| 6 | [ch06-prompt-assembly](./ch06-prompt-assembly/) | Prompt 装配 |
+| 7 | [ch07-model-stream-events](./ch07-model-stream-events/) | SSE 字节流到事件 |
+| 8 | [ch08-retry-error-recovery](./ch08-retry-error-recovery/) | 采样失败与重试 |
+| 9 | [ch09-tool-contract](./ch09-tool-contract/) | 工具契约与 Router |
+| 10 | [ch10-exec-policy](./ch10-exec-policy/) | 命令分级 |
+| 11 | [ch11-approvals](./ch11-approvals/) | 审批 |
+| 12 | [ch12-guardian](./ch12-guardian/) | Guardian 自动复查 |
+| 13 | [ch13-sandbox-policy](./ch13-sandbox-policy/) | 沙箱策略 |
+| 14 | [ch14-shell-exec](./ch14-shell-exec/) | Shell spawn 与截断 |
+| 15 | [ch15-sandbox-retry](./ch15-sandbox-retry/) | 沙箱外重试 |
+| 16 | [ch16-apply-patch](./ch16-apply-patch/) | apply_patch |
+| 17 | [ch17-tool-results-to-sampling](./ch17-tool-results-to-sampling/) | 工具结果回注 |
+| 18 | [ch18-mcp-tools](./ch18-mcp-tools/) | MCP 工具 |
+| 19 | [ch19-agents-md-context](./ch19-agents-md-context/) | AGENTS.md |
+| 20 | [ch20-rollout-jsonl](./ch20-rollout-jsonl/) | Rollout JSONL |
+| 21 | [ch21-compact](./ch21-compact/) | Compact |
+| 22 | [ch22-mini-cli](./ch22-mini-cli/) | 不联网的迷你 CLI |
+| 23 | [ch23-live-loop](./ch23-live-loop/) | 实况闭环 |
 
 ---
 
@@ -71,7 +69,7 @@ npx tsx src/index.ts
 3. 完成「动手练习」
 4. 打开 monorepo 里标注的真实文件对照
 
-教学代码默认 **faux / mock**，无需 API Key。ch12 支持：
+第 1–22 章的教学代码默认是本地模拟，无需 API Key。第 22 章可以带参数一次性跑：
 
 ```bash
 npx tsx src/index.ts --yes "list files"
@@ -109,23 +107,16 @@ codex/sdk/                ← TypeScript / Python SDK
 
 | 段落 | 粗估 | 建议多花时间 |
 |------|------|--------------|
-| ch01–03（协议 / Thread / Model） | 0.5–1 天 | ch01 SQ/EQ 是全书地基 |
-| ch04（Turn loop） | 0.5 天 | **核心引擎**，对照 `turn.rs` 多看一眼 |
-| ch05–06（Tool / Shell） | 0.5–1 天 | |
-| ch07–08（Approvals / Sandbox） | 0.5–1 天 | 安全分层，可与真实 `sandboxing/` 对照 |
-| ch09–11（Context / Rollout / Compact） | 0.5–1 天 | |
-| ch12（Mini CLI） | 0.5 天 | 汇总验证 |
+| ch01–05（协议 / 会话 / app server / 事件流 / turn） | 1 天 | ch01 是地基，ch05 对照 `turn.rs` |
+| ch06–08（装配 / SSE / 重试） | 0.5 天 | |
+| ch09–18（工具与安全） | 1.5–2 天 | 命令分级、审批、沙箱、沙箱外重试 |
+| ch19–21（AGENTS.md / rollout / compact） | 0.5–1 天 | |
+| ch22–23（迷你 CLI / 实况闭环） | 0.5 天 | 第 23 章需要 `DEEPSEEK_API_KEY` |
 
-合计约 **3–5 天**。从 ch01 开始；若已熟悉 LLM tool-loop，可从 ch04 跳读，遇缺口再回翻。
+合计约 **4–6 天**。从 ch01 开始；若已熟悉 LLM tool-loop，可从 ch05 跳读。
 
 ---
 
-## 后续可扩展分册（未写）
+## 还没写进本书的部分
 
-若继续深挖，可平行 How Pi Works 分册：
-
-| 分册 | 焦点 |
-|------|------|
-| How Codex Surfaces Work | TUI 差分渲染、exec JSONL、app-server |
-| How Codex Extensibility Works | MCP、skills、hooks、plugins、multi-agent |
-| How Codex Sandbox Works | Seatbelt / Landlock / bwrap 实作细节 |
+app server、MCP、命令分级、Guardian、沙箱外重试和 `apply_patch` 已经在第 3、10–16、18 章。若再开分册，剩下的是 TUI 怎么画事件、skills / hooks，以及 Seatbelt / Landlock 的后端细节。

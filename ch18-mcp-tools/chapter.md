@@ -6,7 +6,7 @@
 
 ## 问题动机
 
-第 5 章讲了内置工具的契约和分发。但 codex 还支持外部 MCP server，比如 filesystem、fetch。这些工具不是 Rust 代码写的，是独立进程提供的。它们怎样被模型看见、被调用、结果怎样回来？
+第 9 章讲了内置工具的契约和分发。但 codex 还支持外部 MCP server，比如 filesystem、fetch。这些工具不是 Rust 代码写的，是独立进程提供的。它们怎样被模型看见、被调用、结果怎样回来？
 
 ## 核心概念讲解
 
@@ -69,6 +69,6 @@ cd code && npm install && npx tsx src/index.ts
 2. 让模型同时调用内置 shell 和 MCP 工具，确认历史里两对 call/output 相邻。
 3. 把 MCP 工具的名字改成和内置工具一样（比如 `shell`），看 registry 覆盖还是报错。
 
-## 系列收尾
+## 下一章预告
 
-到这里，一条用户输入从 CLI 出发，经过 app server、Session、Prompt 组装、模型流式解析、工具执行、结果回注、重试恢复，直到 MCP 外部工具，已经走完了 codex 的主干。剩下的细节都在 `codex-rs` 里等你。
+工具来源到这里齐了。下一章看 `AGENTS.md` 怎样被发现，并有界地注进上下文。
