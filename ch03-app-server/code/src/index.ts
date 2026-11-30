@@ -30,17 +30,21 @@ type Mailbox<T> = {
 };
 
 function makeMailbox<T>(): Mailbox<T> {
+	// 信已到、还没人取。push 时没有等待者，消息进这里。
 	const queue: T[] = [];
+	// 人已在等、信还没到。take 时箱子是空的，把这次调用的 resolve 登记在这里。
 	const waiters: ((item: T) => void)[] = [];
 	return {
 		push(item) {
 			const waiter = waiters.shift();
+			// 有人等着就当场交给他，不进 queue。任一时刻只有一头有货。
 			if (waiter) waiter(item);
 			else queue.push(item);
 		},
 		take() {
 			const item = queue.shift();
 			if (item !== undefined) return Promise.resolve(item);
+			// 空箱：这条 Promise 停住，直到下一次 push 调用对应的 resolve。
 			return new Promise((resolve) => waiters.push(resolve));
 		},
 	};
