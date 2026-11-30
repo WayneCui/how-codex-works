@@ -98,18 +98,16 @@ async function fakeClient(): Promise<void> {
 			console.log(`  [client] delta: ${JSON.stringify(msg.params.delta)}`);
 			continue;
 		}
-		if ("method" in msg && msg.method === "turn/completed") {
+		if (msg.method === "turn/completed") {
 			console.log(`  [client] turn completed, full text: ${JSON.stringify(deltas)}`);
 			break;
 		}
-		if ("method" in msg) {
-			console.log(`  [client] ${msg.method}`);
+		if (msg.method === "CommandExecutionRequestApproval") {
+			console.log(`  [client] approval request: ${msg.params.cmd}`);
+			toServerApproval.push({ id: msg.id, approved: true });
 			continue;
 		}
-
-		// ServerRequest：审批
-		console.log(`  [client] approval request: ${msg.params.cmd}`);
-		toServerApproval.push({ id: msg.id, approved: true });
+		console.log(`  [client] ${msg.method}`);
 	}
 
 	toServer.push({ method: "turn/interrupt", id: ++reqId, params: { turn_id: "turn_1" } });
