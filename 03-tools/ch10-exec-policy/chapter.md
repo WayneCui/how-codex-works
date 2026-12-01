@@ -41,8 +41,8 @@
 
 | 路径 | 符号 |
 |------|------|
-| `ebooks/how-codex-works/ch10-exec-policy/code/src/index.ts:38-64` | `renderDecision` |
-| `ebooks/how-codex-works/ch10-exec-policy/code/src/index.ts:66-81` | `toRequirement` |
+| `ebooks/how-codex-works/03-tools/ch10-exec-policy/code/src/index.ts:38-64` | `renderDecision` |
+| `ebooks/how-codex-works/03-tools/ch10-exec-policy/code/src/index.ts:66-81` | `toRequirement` |
 
 ## 教学代码导读
 

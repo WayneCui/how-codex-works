@@ -53,12 +53,12 @@ Chat Completions 不叫 `function_call_output`。对应物是一条 `role: "tool
 
 | 路径 | 符号 |
 |------|------|
-| `ebooks/how-codex-works/ch23-live-loop/code/src/index.ts:74-90` | `requireConfig`：没有 key 就退出 |
-| `ebooks/how-codex-works/ch23-live-loop/code/src/index.ts:113-178` | 系统消息、AGENTS.md、工具契约、请求体 |
-| `ebooks/how-codex-works/ch23-live-loop/code/src/index.ts:182-248` | `readLiveEvents`：SSE 字节到三类事件 |
-| `ebooks/how-codex-works/ch23-live-loop/code/src/index.ts:250-269` | `postChat`：真正的 HTTP POST |
-| `ebooks/how-codex-works/ch23-live-loop/code/src/index.ts:308-325` | `dispatchTool` |
-| `ebooks/how-codex-works/ch23-live-loop/code/src/index.ts:329-387` | `sampleUntilDone`：结果写回后再请求 |
+| `ebooks/how-codex-works/05-assembly/ch23-live-loop/code/src/index.ts:74-90` | `requireConfig`：没有 key 就退出 |
+| `ebooks/how-codex-works/05-assembly/ch23-live-loop/code/src/index.ts:113-178` | 系统消息、AGENTS.md、工具契约、请求体 |
+| `ebooks/how-codex-works/05-assembly/ch23-live-loop/code/src/index.ts:182-248` | `readLiveEvents`：SSE 字节到三类事件 |
+| `ebooks/how-codex-works/05-assembly/ch23-live-loop/code/src/index.ts:250-269` | `postChat`：真正的 HTTP POST |
+| `ebooks/how-codex-works/05-assembly/ch23-live-loop/code/src/index.ts:308-325` | `dispatchTool` |
+| `ebooks/how-codex-works/05-assembly/ch23-live-loop/code/src/index.ts:329-387` | `sampleUntilDone`：结果写回后再请求 |
 
 ## 和模拟章节的差别
 

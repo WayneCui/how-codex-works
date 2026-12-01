@@ -38,9 +38,9 @@
 
 | 路径 | 符号 |
 |------|------|
-| `ebooks/how-codex-works/ch12-guardian/code/src/index.ts:16-19` | `reviewerForTurn` |
-| `ebooks/how-codex-works/ch12-guardian/code/src/index.ts:21-26` | `guardianReview` |
-| `ebooks/how-codex-works/ch12-guardian/code/src/index.ts:37-57` | `resolve` |
+| `ebooks/how-codex-works/03-tools/ch12-guardian/code/src/index.ts:16-19` | `reviewerForTurn` |
+| `ebooks/how-codex-works/03-tools/ch12-guardian/code/src/index.ts:21-26` | `guardianReview` |
+| `ebooks/how-codex-works/03-tools/ch12-guardian/code/src/index.ts:37-57` | `resolve` |
 
 ## 教学代码导读
 

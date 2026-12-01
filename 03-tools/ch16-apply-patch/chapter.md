@@ -45,8 +45,8 @@
 
 | 路径 | 符号 |
 |------|------|
-| `ebooks/how-codex-works/ch16-apply-patch/code/src/index.ts:28-49` | `assessPatchSafety` |
-| `ebooks/how-codex-works/ch16-apply-patch/code/src/index.ts:51-60` | `applyPatch` |
+| `ebooks/how-codex-works/03-tools/ch16-apply-patch/code/src/index.ts:28-49` | `assessPatchSafety` |
+| `ebooks/how-codex-works/03-tools/ch16-apply-patch/code/src/index.ts:51-60` | `applyPatch` |
 
 ## 教学代码导读
 

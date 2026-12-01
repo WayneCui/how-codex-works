@@ -35,7 +35,7 @@ run_one() {
   fi
 }
 
-for d in "$ROOT"/ch*/code; do
+for d in "$ROOT"/*/ch*/code; do
   [[ -d "$d" ]] || continue
   name="$(basename "$(dirname "$d")")"
   case "$name" in

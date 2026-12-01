@@ -5,7 +5,7 @@
 总览：[`README.md`](./README.md) · 一键冒烟：[`verify-all.sh`](./verify-all.sh)
 
 ```bash
-cd ch01-sq-eq-protocol/code && npm start
+cd 01-session/ch01-sq-eq-protocol/code && npm start
 ./verify-all.sh
 ```
 
@@ -17,29 +17,53 @@ cd ch01-sq-eq-protocol/code && npm start
 
 ## 目录
 
-- [第 1 章 SQ/EQ 协议](./ch01-sq-eq-protocol/chapter.md)
-- [第 2 章 CodexThread](./ch02-codex-thread/chapter.md)
-- [第 3 章 app server](./ch03-app-server/chapter.md)
-- [第 4 章 Model stream](./ch04-model-stream/chapter.md)
-- [第 5 章 run_turn 主循环](./ch05-turn-loop/chapter.md)
-- [第 6 章 Prompt 装配](./ch06-prompt-assembly/chapter.md)
-- [第 7 章 SSE 事件](./ch07-model-stream-events/chapter.md)
-- [第 8 章 重试](./ch08-retry-error-recovery/chapter.md)
-- [第 9 章 工具契约](./ch09-tool-contract/chapter.md)
-- [第 10 章 命令分级](./ch10-exec-policy/chapter.md)
-- [第 11 章 审批](./ch11-approvals/chapter.md)
-- [第 12 章 Guardian](./ch12-guardian/chapter.md)
-- [第 13 章 沙箱策略](./ch13-sandbox-policy/chapter.md)
-- [第 14 章 Shell / Exec](./ch14-shell-exec/chapter.md)
-- [第 15 章 沙箱外重试](./ch15-sandbox-retry/chapter.md)
-- [第 16 章 apply_patch](./ch16-apply-patch/chapter.md)
-- [第 17 章 工具结果回注](./ch17-tool-results-to-sampling/chapter.md)
-- [第 18 章 MCP](./ch18-mcp-tools/chapter.md)
-- [第 19 章 AGENTS.md](./ch19-agents-md-context/chapter.md)
-- [第 20 章 Rollout JSONL](./ch20-rollout-jsonl/chapter.md)
-- [第 21 章 Compact](./ch21-compact/chapter.md)
-- [第 22 章 迷你 CLI](./ch22-mini-cli/chapter.md)
-- [第 23 章 实况闭环](./ch23-live-loop/chapter.md)
+五个部分，章号全书连续。
+
+### [第一部分 会话入口](./01-session/README.md)
+
+- [第 1 章 SQ/EQ 协议](./01-session/ch01-sq-eq-protocol/chapter.md)
+- [第 2 章 CodexThread](./01-session/ch02-codex-thread/chapter.md)
+- [第 3 章 app server](./01-session/ch03-app-server/chapter.md)
+
+### [第二部分 采样引擎](./02-turn/README.md)
+
+- [第 4 章 Model stream](./02-turn/ch04-model-stream/chapter.md)
+- [第 5 章 run_turn 主循环](./02-turn/ch05-turn-loop/chapter.md)
+- [第 6 章 Prompt 装配](./02-turn/ch06-prompt-assembly/chapter.md)
+- [第 7 章 SSE 事件](./02-turn/ch07-model-stream-events/chapter.md)
+- [第 8 章 重试](./02-turn/ch08-retry-error-recovery/chapter.md)
+
+### [第三部分 工具与安全](./03-tools/README.md)
+
+契约与门禁：
+
+- [第 9 章 工具契约](./03-tools/ch09-tool-contract/chapter.md)
+- [第 10 章 命令分级](./03-tools/ch10-exec-policy/chapter.md)
+- [第 11 章 审批](./03-tools/ch11-approvals/chapter.md)
+- [第 12 章 Guardian](./03-tools/ch12-guardian/chapter.md)
+
+沙箱与执行：
+
+- [第 13 章 沙箱策略](./03-tools/ch13-sandbox-policy/chapter.md)
+- [第 14 章 Shell / Exec](./03-tools/ch14-shell-exec/chapter.md)
+- [第 15 章 沙箱外重试](./03-tools/ch15-sandbox-retry/chapter.md)
+- [第 16 章 apply_patch](./03-tools/ch16-apply-patch/chapter.md)
+
+回到模型：
+
+- [第 17 章 工具结果回注](./03-tools/ch17-tool-results-to-sampling/chapter.md)
+- [第 18 章 MCP](./03-tools/ch18-mcp-tools/chapter.md)
+
+### [第四部分 上下文](./04-context/README.md)
+
+- [第 19 章 AGENTS.md](./04-context/ch19-agents-md-context/chapter.md)
+- [第 20 章 Rollout JSONL](./04-context/ch20-rollout-jsonl/chapter.md)
+- [第 21 章 Compact](./04-context/ch21-compact/chapter.md)
+
+### [第五部分 总装](./05-assembly/README.md)
+
+- [第 22 章 迷你 CLI](./05-assembly/ch22-mini-cli/chapter.md)
+- [第 23 章 实况闭环](./05-assembly/ch23-live-loop/chapter.md)
 
 ---
 
@@ -138,8 +162,8 @@ codex-rs/cli/ / tui/         # 入口
 
 ## 工程插章
 
-1. **先跑 ch01–ch05**：没有沙箱也能理解引擎。  
-2. **ch22 用 one-shot**：`npm start -- --yes "list files"`，避免交互挂起。  
+1. **先跑第一、二部分**：没有沙箱也能理解引擎；ch05 对照 `turn.rs`。  
+2. **ch22 用 one-shot**：在 `05-assembly/ch22-mini-cli/code` 里 `npm start -- --yes "list files"`，避免交互挂起。  
 3. **对照 protocol 类型**：事件枚举比 UI 字符串稳定。  
 4. **Rollout 打开看一眼**：resume 是否可信取决于落盘是否完整。
 
