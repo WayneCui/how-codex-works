@@ -45,23 +45,23 @@ McpRuntimeInput
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex-rs/core/src/tools/handlers/mcp.rs:48` | `join_tool_name` |
-| `codex-rs/core/src/tools/handlers/mcp.rs:59` | `ensure_mcp_prefix` |
-| `codex-rs/core/src/tools/handlers/mcp.rs:32` | `McpHandler` |
-| `codex-rs/codex-mcp/src/runtime.rs:51` | `McpRuntimeInput` |
-| `codex-rs/codex-mcp/src/runtime.rs:73` | `McpRuntime` |
-| `codex-rs/codex-mcp/src/runtime.rs:163` | `replace` |
-| `codex-rs/codex-mcp/src/runtime.rs:183` | `publish` |
-| `codex-rs/codex-mcp/src/binding.rs:30` | `McpBinding` |
-| `codex-rs/codex-mcp/src/binding.rs:79` | `tools`：冻结目录 |
-| `codex-rs/core/src/session/turn.rs:1278` | `built_tools` 读 `mcp.tools()` |
-| `codex-rs/core/src/session/mcp.rs:135` | `refresh_mcp_if_dirty` |
-| `codex-rs/core/src/session/mcp.rs:254` | `mark_mcp_runtime_dirty` |
-| `codex-rs/core/src/mcp_tool_call.rs:110` | `handle_mcp_tool_call` |
-| `codex-rs/core/src/mcp_tool_call.rs:1017` | `McpToolApprovalPolicy` |
-| `codex-rs/core/src/mcp.rs:54` | `McpManager`：配置与目录缓存 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/tools/handlers/mcp.rs:32](../../../../codex/codex-rs/core/src/tools/handlers/mcp.rs#L32) | [codex/codex-rs/core/src/tools/handlers/mcp.rs:35](../../../../codex/codex-rs/core/src/tools/handlers/mcp.rs#L35) | `McpHandler`：一份 `ToolInfo` 加一份 `ToolSpec` |
+| [codex/codex-rs/core/src/tools/handlers/mcp.rs:48](../../../../codex/codex-rs/core/src/tools/handlers/mcp.rs#L48) | [codex/codex-rs/core/src/tools/handlers/mcp.rs:57](../../../../codex/codex-rs/core/src/tools/handlers/mcp.rs#L57) | `join_tool_name`：命名空间和工具名用分隔符接起来 |
+| [codex/codex-rs/core/src/tools/handlers/mcp.rs:59](../../../../codex/codex-rs/core/src/tools/handlers/mcp.rs#L59) | [codex/codex-rs/core/src/tools/handlers/mcp.rs:65](../../../../codex/codex-rs/core/src/tools/handlers/mcp.rs#L65) | `ensure_mcp_prefix`：名字前面补上 `mcp__` |
+| [codex/codex-rs/codex-mcp/src/runtime.rs:50](../../../../codex/codex-rs/codex-mcp/src/runtime.rs#L50) | [codex/codex-rs/codex-mcp/src/runtime.rs:57](../../../../codex/codex-rs/codex-mcp/src/runtime.rs#L57) | `McpRuntimeInput` 开头：配置和选中的能力根。后面的事件通道今天不读 |
+| [codex/codex-rs/codex-mcp/src/runtime.rs:73](../../../../codex/codex-rs/codex-mcp/src/runtime.rs#L73) | [codex/codex-rs/codex-mcp/src/runtime.rs:77](../../../../codex/codex-rs/codex-mcp/src/runtime.rs#L77) | `McpRuntime` 握着当前已发布的连接 |
+| [codex/codex-rs/codex-mcp/src/runtime.rs:163](../../../../codex/codex-rs/codex-mcp/src/runtime.rs#L163) | [codex/codex-rs/codex-mcp/src/runtime.rs:171](../../../../codex/codex-rs/codex-mcp/src/runtime.rs#L171) | `replace` 换一套连接，然后 `publish` |
+| [codex/codex-rs/codex-mcp/src/runtime.rs:183](../../../../codex/codex-rs/codex-mcp/src/runtime.rs#L183) | [codex/codex-rs/codex-mcp/src/runtime.rs:189](../../../../codex/codex-rs/codex-mcp/src/runtime.rs#L189) | `publish` 的签名。发布过程今天不读 |
+| [codex/codex-rs/codex-mcp/src/binding.rs:30](../../../../codex/codex-rs/codex-mcp/src/binding.rs#L30) | [codex/codex-rs/codex-mcp/src/binding.rs:35](../../../../codex/codex-rs/codex-mcp/src/binding.rs#L35) | `McpBinding`：连接、客户端、工具目录 |
+| [codex/codex-rs/codex-mcp/src/binding.rs:79](../../../../codex/codex-rs/codex-mcp/src/binding.rs#L79) | [codex/codex-rs/codex-mcp/src/binding.rs:81](../../../../codex/codex-rs/codex-mcp/src/binding.rs#L81) | `tools` 返回这一份冻结的目录 |
+| [codex/codex-rs/core/src/session/turn.rs:1278](../../../../codex/codex-rs/core/src/session/turn.rs#L1278) | [codex/codex-rs/core/src/session/turn.rs:1285](../../../../codex/codex-rs/core/src/session/turn.rs#L1285) | `built_tools` 读 `mcp.tools()`，和内置工具放进同一个 router |
+| [codex/codex-rs/core/src/session/mcp.rs:135](../../../../codex/codex-rs/core/src/session/mcp.rs#L135) | [codex/codex-rs/core/src/session/mcp.rs:139](../../../../codex/codex-rs/core/src/session/mcp.rs#L139) | 脏了就 `refresh_mcp_if_dirty`。循环体今天不读 |
+| [codex/codex-rs/core/src/session/mcp.rs:254](../../../../codex/codex-rs/core/src/session/mcp.rs#L254) | [codex/codex-rs/core/src/session/mcp.rs:256](../../../../codex/codex-rs/core/src/session/mcp.rs#L256) | `mark_mcp_runtime_dirty` 只做一次失效标记 |
+| [codex/codex-rs/core/src/mcp_tool_call.rs:110](../../../../codex/codex-rs/core/src/mcp_tool_call.rs#L110) | [codex/codex-rs/core/src/mcp_tool_call.rs:119](../../../../codex/codex-rs/core/src/mcp_tool_call.rs#L119) | `handle_mcp_tool_call` 的签名：服务器名、工具名、参数 |
+| [codex/codex-rs/core/src/mcp_tool_call.rs:1017](../../../../codex/codex-rs/core/src/mcp_tool_call.rs#L1017) | [codex/codex-rs/core/src/mcp_tool_call.rs:1020](../../../../codex/codex-rs/core/src/mcp_tool_call.rs#L1020) | `McpToolApprovalPolicy`：审批模式，以及能不能记住这次允许 |
+| [codex/codex-rs/core/src/mcp.rs:54](../../../../codex/codex-rs/core/src/mcp.rs#L54) | [codex/codex-rs/core/src/mcp.rs:59](../../../../codex/codex-rs/core/src/mcp.rs#L59) | `McpManager`：插件、扩展、工具目录缓存 |
 
 ## 教学代码导读
 

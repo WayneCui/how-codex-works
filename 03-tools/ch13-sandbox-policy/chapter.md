@@ -45,14 +45,15 @@ spawn (Seatbelt / Landlock / bwrap / Windows sandbox)
 
 ## 对照真实源码
 
-| 路径 | 要点 |
-|------|------|
-| `codex-rs/protocol/src/protocol.rs` | `SandboxPolicy` 枚举 |
-| `codex-rs/sandboxing/src/policy_transforms.rs` | 权限 profile 合并与规范化 |
-| `codex-rs/sandboxing/src/manager.rs` | `SandboxManager`、`SandboxType` |
-| `codex-rs/sandboxing/src/seatbelt.rs` | macOS 后端 |
-| `codex-rs/sandboxing/src/landlock.rs` | Linux 后端 |
-| `codex-rs/core/src/tools/sandboxing.rs` | tool 侧 sandbox 上下文 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/protocol/src/protocol.rs:995](../../../../codex/codex-rs/protocol/src/protocol.rs#L995) | [codex/codex-rs/protocol/src/protocol.rs:1021](../../../../codex/codex-rs/protocol/src/protocol.rs#L1021) | `SandboxPolicy`：`DangerFullAccess`、`ReadOnly`、`ExternalSandbox`，然后是 `WorkspaceWrite`。字段细节今天不读 |
+| [codex/codex-rs/sandboxing/src/policy_transforms.rs:72](../../../../codex/codex-rs/sandboxing/src/policy_transforms.rs#L72) | [codex/codex-rs/sandboxing/src/policy_transforms.rs:78](../../../../codex/codex-rs/sandboxing/src/policy_transforms.rs#L78) | `merge_permission_profiles` 把额外权限叠到基础 profile 上。合并细节今天不读 |
+| [codex/codex-rs/sandboxing/src/manager.rs:35](../../../../codex/codex-rs/sandboxing/src/manager.rs#L35) | [codex/codex-rs/sandboxing/src/manager.rs:40](../../../../codex/codex-rs/sandboxing/src/manager.rs#L40) | `SandboxType`：`None`、Seatbelt、seccomp、Windows |
+| [codex/codex-rs/sandboxing/src/manager.rs:273](../../../../codex/codex-rs/sandboxing/src/manager.rs#L273) | [codex/codex-rs/sandboxing/src/manager.rs:277](../../../../codex/codex-rs/sandboxing/src/manager.rs#L277) | `SandboxManager` 本身是空结构，行为在方法里 |
+| [codex/codex-rs/sandboxing/src/seatbelt.rs:623](../../../../codex/codex-rs/sandboxing/src/seatbelt.rs#L623) | [codex/codex-rs/sandboxing/src/seatbelt.rs:634](../../../../codex/codex-rs/sandboxing/src/seatbelt.rs#L634) | macOS 后端：按策略拼 seatbelt 命令参数。规则正文今天不读 |
+| [codex/codex-rs/sandboxing/src/landlock.rs:23](../../../../codex/codex-rs/sandboxing/src/landlock.rs#L23) | [codex/codex-rs/sandboxing/src/landlock.rs:34](../../../../codex/codex-rs/sandboxing/src/landlock.rs#L34) | Linux 后端：按 permission profile 拼 landlock 参数 |
+| [codex/codex-rs/core/src/tools/sandboxing.rs:156](../../../../codex/codex-rs/core/src/tools/sandboxing.rs#L156) | [codex/codex-rs/core/src/tools/sandboxing.rs:175](../../../../codex/codex-rs/core/src/tools/sandboxing.rs#L175) | 工具侧的 `ExecApprovalRequirement`：`Skip`、`NeedsApproval`、`Forbidden` |
 
 ## 教学代码导读
 

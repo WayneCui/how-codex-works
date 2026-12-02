@@ -42,12 +42,15 @@ Agent 处理 Submission 时若出错，应 `emit({ id, msg: { type: "Error", mes
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/protocol/src/protocol.rs` | `Submission` |
-| 同上 | `Op`（`UserInput` / `Interrupt` / …） |
-| 同上 | `Event` |
-| 同上 | `EventMsg`（`TurnStarted` / `AgentMessage` / `TurnComplete` / `Error` / …） |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/protocol/src/protocol.rs:176](../../../../codex/codex-rs/protocol/src/protocol.rs#L176) | [codex/codex-rs/protocol/src/protocol.rs:185](../../../../codex/codex-rs/protocol/src/protocol.rs#L185) | `Submission`：`id`、`op`。后面的 trace 字段今天不读 |
+| [codex/codex-rs/protocol/src/protocol.rs:522](../../../../codex/codex-rs/protocol/src/protocol.rs#L522) | [codex/codex-rs/protocol/src/protocol.rs:527](../../../../codex/codex-rs/protocol/src/protocol.rs#L527) | `Op::Interrupt`。变体几十个，先只看这一支 |
+| [codex/codex-rs/protocol/src/protocol.rs:550](../../../../codex/codex-rs/protocol/src/protocol.rs#L550) | [codex/codex-rs/protocol/src/protocol.rs:553](../../../../codex/codex-rs/protocol/src/protocol.rs#L553) | `Op::UserInput` 的 `items`。schema 和 metadata 今天不读 |
+| [codex/codex-rs/protocol/src/protocol.rs:1261](../../../../codex/codex-rs/protocol/src/protocol.rs#L1261) | [codex/codex-rs/protocol/src/protocol.rs:1266](../../../../codex/codex-rs/protocol/src/protocol.rs#L1266) | `Event`：`id` 对上那次 Submission，`msg` 是 `EventMsg` |
+| [codex/codex-rs/protocol/src/protocol.rs:1279](../../../../codex/codex-rs/protocol/src/protocol.rs#L1279) | [codex/codex-rs/protocol/src/protocol.rs:1281](../../../../codex/codex-rs/protocol/src/protocol.rs#L1281) | `EventMsg` 开头是 `Error`。枚举很长，接着跳下面三处 |
+| [codex/codex-rs/protocol/src/protocol.rs:1323](../../../../codex/codex-rs/protocol/src/protocol.rs#L1323) | [codex/codex-rs/protocol/src/protocol.rs:1323](../../../../codex/codex-rs/protocol/src/protocol.rs#L1323) | `TurnStarted` |
+| [codex/codex-rs/protocol/src/protocol.rs:1332](../../../../codex/codex-rs/protocol/src/protocol.rs#L1332) | [codex/codex-rs/protocol/src/protocol.rs:1339](../../../../codex/codex-rs/protocol/src/protocol.rs#L1339) | `TurnComplete`，然后是 `AgentMessage`。中间的 `TokenCount` 只看名字 |
 
 真实 `Op` 有数十种变体（MCP 审批、Realtime、ThreadSettings 等）；`EventMsg` 同样庞大。本章只保留 turn 生命周期的骨架。
 

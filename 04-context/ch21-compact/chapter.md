@@ -47,13 +47,15 @@ Remote 路径（`compact_remote.rs`）把压缩请求发到 provider 的 compact
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex-rs/core/src/compact.rs` | `run_inline_auto_compact_task`, `CompactedHistoryMetadata` |
-| `codex-rs/core/src/compact_remote.rs` | `run_inline_remote_auto_compact_task` |
-| `codex-rs/core/src/session/context_window.rs` | `context_window_token_status`, `token_limit_reached` |
-| `codex-rs/core/src/session/token_budget.rs` | `maybe_record`, `TokenBudgetReminder` |
-| `codex-rs/protocol/src/protocol.rs` | `CompactedItem`, `RolloutItem::Compacted` |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/compact.rs:111](../../../../codex/codex-rs/core/src/compact.rs#L111) | [codex/codex-rs/core/src/compact.rs:122](../../../../codex/codex-rs/core/src/compact.rs#L122) | `run_inline_auto_compact_task` 的签名，以及它用的压缩提示。压缩过程今天不读 |
+| [codex/codex-rs/core/src/compact.rs:309](../../../../codex/codex-rs/core/src/compact.rs#L309) | [codex/codex-rs/core/src/compact.rs:317](../../../../codex/codex-rs/core/src/compact.rs#L317) | 压缩自己撞上窗口超限时，丢掉最老的一条再试 |
+| [codex/codex-rs/core/src/compact_remote.rs:50](../../../../codex/codex-rs/core/src/compact_remote.rs#L50) | [codex/codex-rs/core/src/compact_remote.rs:55](../../../../codex/codex-rs/core/src/compact_remote.rs#L55) | 远程压缩是另一条入口。这一章先只看名字 |
+| [codex/codex-rs/core/src/session/context_window.rs:23](../../../../codex/codex-rs/core/src/session/context_window.rs#L23) | [codex/codex-rs/core/src/session/context_window.rs:34](../../../../codex/codex-rs/core/src/session/context_window.rs#L34) | `context_window_token_status` 算出当前用量和自动压缩的范围 |
+| [codex/codex-rs/core/src/session/token_budget.rs:6](../../../../codex/codex-rs/core/src/session/token_budget.rs#L6) | [codex/codex-rs/core/src/session/token_budget.rs:13](../../../../codex/codex-rs/core/src/session/token_budget.rs#L13) | `maybe_record`：功能没开就直接返回 |
+| [codex/codex-rs/protocol/src/protocol.rs:3195](../../../../codex/codex-rs/protocol/src/protocol.rs#L3195) | [codex/codex-rs/protocol/src/protocol.rs:3195](../../../../codex/codex-rs/protocol/src/protocol.rs#L3195) | `RolloutItem::Compacted` |
+| [codex/codex-rs/protocol/src/protocol.rs:3220](../../../../codex/codex-rs/protocol/src/protocol.rs#L3220) | [codex/codex-rs/protocol/src/protocol.rs:3233](../../../../codex/codex-rs/protocol/src/protocol.rs#L3233) | `CompactedItem`：摘要 `message` 和 `replacement_history`。后面的窗口 id 今天不读 |
 
 ## 教学代码导读
 

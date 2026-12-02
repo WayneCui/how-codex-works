@@ -24,15 +24,15 @@
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/tools/approvals.rs:133-149` | `ApprovalReviewer::for_turn` |
-| `codex/codex-rs/core/src/tools/approvals.rs:191-273` | `resolve_tool_apporval` |
-| `codex/codex-rs/core/src/guardian/review.rs:146-159` | `routes_approval_to_guardian` |
-| `codex/codex-rs/core/src/guardian/review.rs:572-591` | `review_approval_request` |
-| `codex/codex-rs/core/src/tools/orchestrator.rs:150-188` | 严格复查下，`Skip` 也走 Guardian |
-| `codex/codex-rs/core/src/tools/orchestrator.rs:391-418` | 沙箱外重试在严格复查下再走 Guardian |
-| `codex/codex-rs/core/src/session/mod.rs:2736-2743` | `strict_auto_review_enabled_for_turn` |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/tools/approvals.rs:133](../../../../codex/codex-rs/core/src/tools/approvals.rs#L133) | [codex/codex-rs/core/src/tools/approvals.rs:149](../../../../codex/codex-rs/core/src/tools/approvals.rs#L149) | `ApprovalReviewer` 只有 `Guardian` 和 `User`。`for_turn` 看这一轮该交给谁 |
+| [codex/codex-rs/core/src/tools/approvals.rs:191](../../../../codex/codex-rs/core/src/tools/approvals.rs#L191) | [codex/codex-rs/core/src/tools/approvals.rs:274](../../../../codex/codex-rs/core/src/tools/approvals.rs#L274) | `resolve_tool_apporval`：先 hook，再 Guardian 或用户。函数名里的拼写就是这样 |
+| [codex/codex-rs/core/src/guardian/review.rs:186](../../../../codex/codex-rs/core/src/guardian/review.rs#L186) | [codex/codex-rs/core/src/guardian/review.rs:194](../../../../codex/codex-rs/core/src/guardian/review.rs#L194) | 只有 `OnRequest` 或 `Granular`，并且复查者是 `AutoReview`，才进 Guardian |
+| [codex/codex-rs/core/src/guardian/review.rs:633](../../../../codex/codex-rs/core/src/guardian/review.rs#L633) | [codex/codex-rs/core/src/guardian/review.rs:655](../../../../codex/codex-rs/core/src/guardian/review.rs#L655) | `review_approval_request` 再开一次模型采样。状态机今天不读 |
+| [codex/codex-rs/core/src/tools/orchestrator.rs:150](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L150) | [codex/codex-rs/core/src/tools/orchestrator.rs:188](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L188) | `strict_auto_review` 为真时，本可跳过的审批也交给 Guardian |
+| [codex/codex-rs/core/src/tools/orchestrator.rs:393](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L393) | [codex/codex-rs/core/src/tools/orchestrator.rs:414](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L414) | 沙箱外的第二次尝试不沿用第一次的批准，严格复查下再走一遍 |
+| [codex/codex-rs/core/src/session/mod.rs:2832](../../../../codex/codex-rs/core/src/session/mod.rs#L2832) | [codex/codex-rs/core/src/session/mod.rs:2839](../../../../codex/codex-rs/core/src/session/mod.rs#L2839) | `strict_auto_review_enabled_for_turn` 读当前 turn 上的开关 |
 
 ## 对照本章代码
 

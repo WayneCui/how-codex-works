@@ -38,14 +38,13 @@ function_call_output (call_id = c1)
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/stream_events_utils.rs:287` | `handle_output_item_done` |
-| `codex/codex-rs/core/src/stream_events_utils.rs:296` | `build_tool_call` 入口 |
-| `codex/codex-rs/core/src/stream_events_utils.rs:326` | 置 `needs_follow_up` |
-| `codex/codex-rs/core/src/stream_events_utils.rs:361` | `RespondToModel` 直接写 output |
-| `codex/codex-rs/core/src/tools/router.rs:111` | `build_tool_call` |
-| `codex/codex-rs/core/src/session/turn.rs:323` | `needs_follow_up` 汇进外层循环 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/stream_events_utils.rs:287](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L287) | [codex/codex-rs/core/src/stream_events_utils.rs:297](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L297) | `handle_output_item_done` 把条目交给 `build_tool_call` |
+| [codex/codex-rs/core/src/stream_events_utils.rs:324](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L324) | [codex/codex-rs/core/src/stream_events_utils.rs:324](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L324) | 这是一次工具调用，`needs_follow_up` 置真 |
+| [codex/codex-rs/core/src/stream_events_utils.rs:361](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L361) | [codex/codex-rs/core/src/stream_events_utils.rs:367](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L367) | `RespondToModel` 不执行，直接写成 `FunctionCallOutput` |
+| [codex/codex-rs/core/src/tools/router.rs:128](../../../../codex/codex-rs/core/src/tools/router.rs#L128) | [codex/codex-rs/core/src/tools/router.rs:143](../../../../codex/codex-rs/core/src/tools/router.rs#L143) | `build_tool_call`：`FunctionCall` 收成 `ToolCall`。`ToolSearchCall` 今天不读 |
+| [codex/codex-rs/core/src/session/turn.rs:348](../../../../codex/codex-rs/core/src/session/turn.rs#L348) | [codex/codex-rs/core/src/session/turn.rs:349](../../../../codex/codex-rs/core/src/session/turn.rs#L349) | 外层循环看见 `needs_follow_up` 就再采样一次 |
 
 ## 教学代码导读
 

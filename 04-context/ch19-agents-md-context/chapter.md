@@ -44,13 +44,14 @@ cwd → 找 project root（.git 等 marker）
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex-rs/core/src/agents_md.rs` | `read_agents_md`, `load_project_instructions`, `DEFAULT_AGENTS_MD_FILENAME` |
-| `codex-rs/core/src/agents_md_manager.rs` | `AgentsMdManager::refresh`, `get_loaded` |
-| `codex-rs/core/src/context/world_state/agents_md.rs` | `AgentsMdState`, `render_diff`, `ContextualUserFragment` |
-| `codex-rs/core/src/context/` | `UserInstructions`, fragment → `ResponseItem` 转换 |
-| `AGENTS.md`（仓库根） | 真实 Codex 项目的 agent 指令示例 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/agents_md.rs:38](../../../../codex/codex-rs/core/src/agents_md.rs#L38) | [codex/codex-rs/core/src/agents_md.rs:40](../../../../codex/codex-rs/core/src/agents_md.rs#L40) | 文件名是 `AGENTS.md`，本地覆盖是 `AGENTS.override.md` |
+| [codex/codex-rs/core/src/agents_md.rs:53](../../../../codex/codex-rs/core/src/agents_md.rs#L53) | [codex/codex-rs/core/src/agents_md.rs:59](../../../../codex/codex-rs/core/src/agents_md.rs#L59) | `load_project_instructions` 把用户指令和项目文件接到一起。循环体今天不读 |
+| [codex/codex-rs/core/src/agents_md.rs:89](../../../../codex/codex-rs/core/src/agents_md.rs#L89) | [codex/codex-rs/core/src/agents_md.rs:95](../../../../codex/codex-rs/core/src/agents_md.rs#L95) | `read_agents_md` 按字节上限去读。发现文件的过程今天不读 |
+| [codex/codex-rs/core/src/agents_md_manager.rs:11](../../../../codex/codex-rs/core/src/agents_md_manager.rs#L11) | [codex/codex-rs/core/src/agents_md_manager.rs:14](../../../../codex/codex-rs/core/src/agents_md_manager.rs#L14) | `AgentsMdManager` 缓存已经载入的那一份 |
+| [codex/codex-rs/core/src/context/world_state/agents_md.rs:15](../../../../codex/codex-rs/core/src/context/world_state/agents_md.rs#L15) | [codex/codex-rs/core/src/context/world_state/agents_md.rs:17](../../../../codex/codex-rs/core/src/context/world_state/agents_md.rs#L17) | `AgentsMdState` 只留模型看得见的指令 |
+| [codex/codex-rs/core/src/context/user_instructions.rs:4](../../../../codex/codex-rs/core/src/context/user_instructions.rs#L4) | [codex/codex-rs/core/src/context/user_instructions.rs:20](../../../../codex/codex-rs/core/src/context/user_instructions.rs#L20) | 片段角色是 `user`，包在 `# AGENTS.md instructions` 和 `</INSTRUCTIONS>` 里 |
 
 ## 教学代码导读
 

@@ -39,14 +39,15 @@ Agent 的「跑命令」不是 `eval` 一行字符串那么简单。生产环境
 
 ## 对照真实源码
 
-| 路径 | 要点 |
-|------|------|
-| `codex-rs/core/src/exec.rs` | `ExecParams`、`EXEC_OUTPUT_MAX_BYTES`、spawn 与 IO drain |
-| `codex-rs/core/src/tools/handlers/shell.rs` | Shell 工具入口、`ExecParams` 组装 |
-| `codex-rs/core/src/tools/handlers/shell_spec.rs` | 模型可见的 shell tool schema |
-| `codex-rs/core/src/tools/runtimes/shell.rs` | Shell runtime 后端选择 |
-| `codex-rs/core/src/tools/handlers/unified_exec/` | unified exec 工具族 |
-| `codex-rs/exec/` | exec 子 crate（若存在独立封装） |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/exec.rs:76](../../../../codex/codex-rs/core/src/exec.rs#L76) | [codex/codex-rs/core/src/exec.rs:89](../../../../codex/codex-rs/core/src/exec.rs#L89) | 输出字节上限，以及子进程关掉后排空管道的超时 |
+| [codex/codex-rs/core/src/exec.rs:92](../../../../codex/codex-rs/core/src/exec.rs#L92) | [codex/codex-rs/core/src/exec.rs:103](../../../../codex/codex-rs/core/src/exec.rs#L103) | `ExecParams`：命令、cwd、环境、沙箱权限。后面的字段今天不读 |
+| [codex/codex-rs/core/src/tools/handlers/shell.rs:175](../../../../codex/codex-rs/core/src/tools/handlers/shell.rs#L175) | [codex/codex-rs/core/src/tools/handlers/shell.rs:178](../../../../codex/codex-rs/core/src/tools/handlers/shell.rs#L178) | shell 入口在执行前先问 exec policy |
+| [codex/codex-rs/core/src/tools/handlers/shell_spec.rs:157](../../../../codex/codex-rs/core/src/tools/handlers/shell_spec.rs#L157) | [codex/codex-rs/core/src/tools/handlers/shell_spec.rs:164](../../../../codex/codex-rs/core/src/tools/handlers/shell_spec.rs#L164) | 模型看见的 schema：一个 `command` 字符串。其余参数今天不读 |
+| [codex/codex-rs/core/src/tools/runtimes/shell.rs:55](../../../../codex/codex-rs/core/src/tools/runtimes/shell.rs#L55) | [codex/codex-rs/core/src/tools/runtimes/shell.rs:66](../../../../codex/codex-rs/core/src/tools/runtimes/shell.rs#L66) | `ShellRequest`：命令、cwd、超时、沙箱权限 |
+| [codex/codex-rs/core/src/tools/runtimes/shell.rs:90](../../../../codex/codex-rs/core/src/tools/runtimes/shell.rs#L90) | [codex/codex-rs/core/src/tools/runtimes/shell.rs:90](../../../../codex/codex-rs/core/src/tools/runtimes/shell.rs#L90) | `ShellRuntime` |
+| [codex/codex-rs/core/src/tools/runtimes/shell.rs:121](../../../../codex/codex-rs/core/src/tools/runtimes/shell.rs#L121) | [codex/codex-rs/core/src/tools/runtimes/shell.rs:123](../../../../codex/codex-rs/core/src/tools/runtimes/shell.rs#L123) | shell 被沙箱拒绝后允许再试一次，`escalate_on_failure` 返回 `true` |
 
 ## 教学代码导读
 

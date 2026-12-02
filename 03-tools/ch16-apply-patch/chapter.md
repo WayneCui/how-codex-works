@@ -33,13 +33,13 @@
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/safety.rs:21-30` | `SafetyCheck` |
-| `codex/codex-rs/core/src/safety.rs:32-110` | `assess_patch_safety` |
-| `codex/codex-rs/core/src/safety.rs:135-203` | 路径是否都在可写根里 |
-| `codex/codex-rs/core/src/apply_patch.rs:14-25` | `Output` 与 `DelegateToRuntime` |
-| `codex/codex-rs/core/src/apply_patch.rs:34-75` | `apply_patch` 把判断变成调用 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/safety.rs:21](../../../../codex/codex-rs/core/src/safety.rs#L21) | [codex/codex-rs/core/src/safety.rs:30](../../../../codex/codex-rs/core/src/safety.rs#L30) | `SafetyCheck`：`AutoApprove`、`AskUser`、`Reject` |
+| [codex/codex-rs/core/src/safety.rs:32](../../../../codex/codex-rs/core/src/safety.rs#L32) | [codex/codex-rs/core/src/safety.rs:110](../../../../codex/codex-rs/core/src/safety.rs#L110) | `assess_patch_safety`。空补丁直接拒绝；都在可写根里且有沙箱则自动放行 |
+| [codex/codex-rs/core/src/safety.rs:135](../../../../codex/codex-rs/core/src/safety.rs#L135) | [codex/codex-rs/core/src/safety.rs:203](../../../../codex/codex-rs/core/src/safety.rs#L203) | 每一条路径是不是都落在可写根里 |
+| [codex/codex-rs/core/src/apply_patch.rs:14](../../../../codex/codex-rs/core/src/apply_patch.rs#L14) | [codex/codex-rs/core/src/apply_patch.rs:24](../../../../codex/codex-rs/core/src/apply_patch.rs#L24) | 两种结果：`Output` 当场回给模型，`DelegateToRuntime` 交给运行时 |
+| [codex/codex-rs/core/src/apply_patch.rs:34](../../../../codex/codex-rs/core/src/apply_patch.rs#L34) | [codex/codex-rs/core/src/apply_patch.rs:75](../../../../codex/codex-rs/core/src/apply_patch.rs#L75) | `apply_patch` 把上面的判断收成这两种结果 |
 
 ## 对照本章代码
 

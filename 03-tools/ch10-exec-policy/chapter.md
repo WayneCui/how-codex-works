@@ -30,12 +30,12 @@
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/exec_policy.rs:312-435` | `create_exec_approval_requirement_for_command` |
-| `codex/codex-rs/core/src/exec_policy.rs:369-434` | `Forbidden` / `Prompt` / `Allow` 映射到审批要求 |
-| `codex/codex-rs/core/src/exec_policy.rs:728-829` | `render_decision_for_unmatched_command` |
-| `codex/codex-rs/core/src/exec_policy.rs:217-239` | `prompt_is_rejected_by_policy` |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/exec_policy.rs:312](../../../../codex/codex-rs/core/src/exec_policy.rs#L312) | [codex/codex-rs/core/src/exec_policy.rs:316](../../../../codex/codex-rs/core/src/exec_policy.rs#L316) | `create_exec_approval_requirement_for_command` 的签名。函数很长，判断在下面 |
+| [codex/codex-rs/core/src/exec_policy.rs:369](../../../../codex/codex-rs/core/src/exec_policy.rs#L369) | [codex/codex-rs/core/src/exec_policy.rs:434](../../../../codex/codex-rs/core/src/exec_policy.rs#L434) | `Forbidden` / `Prompt` / `Allow` 收成审批要求。显式规则的 `Allow` 可以带上绕过沙箱 |
+| [codex/codex-rs/core/src/exec_policy.rs:728](../../../../codex/codex-rs/core/src/exec_policy.rs#L728) | [codex/codex-rs/core/src/exec_policy.rs:829](../../../../codex/codex-rs/core/src/exec_policy.rs#L829) | 没有规则命中时的顺序：已知安全、危险命令、`Never`、`UnlessTrusted`、`OnRequest` |
+| [codex/codex-rs/core/src/exec_policy.rs:217](../../../../codex/codex-rs/core/src/exec_policy.rs#L217) | [codex/codex-rs/core/src/exec_policy.rs:239](../../../../codex/codex-rs/core/src/exec_policy.rs#L239) | `Never` 下面，本该询问的决定改成拒绝 |
 
 ## 对照本章代码
 

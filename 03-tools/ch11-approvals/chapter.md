@@ -46,13 +46,16 @@ spawn command    tool error result
 
 ## 对照真实源码
 
-| 路径 | 要点 |
-|------|------|
-| `codex-rs/protocol/src/approvals.rs` | `ExecApprovalRequestEvent` 字段 |
-| `codex-rs/protocol/src/protocol.rs` | `Op::ExecApproval`、`AskForApproval`、`EventMsg::ExecApprovalRequest` |
-| `codex-rs/core/src/tools/approvals.rs` | `ApprovalAction`、guardian / reviewer 路由 |
-| `codex-rs/core/src/tools/handlers/shell.rs` | shell 路径上的 approval 挂钩 |
-| `codex-rs/core/src/exec_policy.rs` | execpolicy 规则与 `ExecApprovalRequest` |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/protocol/src/approvals.rs:226](../../../../codex/codex-rs/protocol/src/approvals.rs#L226) | [codex/codex-rs/protocol/src/approvals.rs:247](../../../../codex/codex-rs/protocol/src/approvals.rs#L247) | `ExecApprovalRequestEvent` 开头：`call_id`、`approval_id`、`turn_id` |
+| [codex/codex-rs/protocol/src/approvals.rs:261](../../../../codex/codex-rs/protocol/src/approvals.rs#L261) | [codex/codex-rs/protocol/src/approvals.rs:261](../../../../codex/codex-rs/protocol/src/approvals.rs#L261) | 同一结构体里的 `command` |
+| [codex/codex-rs/protocol/src/protocol.rs:908](../../../../codex/codex-rs/protocol/src/protocol.rs#L908) | [codex/codex-rs/protocol/src/protocol.rs:931](../../../../codex/codex-rs/protocol/src/protocol.rs#L931) | `AskForApproval`：`UnlessTrusted`、`OnRequest`、`Never`。`Granular` 在中间，先看名字 |
+| [codex/codex-rs/protocol/src/protocol.rs:1397](../../../../codex/codex-rs/protocol/src/protocol.rs#L1397) | [codex/codex-rs/protocol/src/protocol.rs:1397](../../../../codex/codex-rs/protocol/src/protocol.rs#L1397) | `EventMsg::ExecApprovalRequest` |
+| [codex/codex-rs/protocol/src/protocol.rs:4097](../../../../codex/codex-rs/protocol/src/protocol.rs#L4097) | [codex/codex-rs/protocol/src/protocol.rs:4128](../../../../codex/codex-rs/protocol/src/protocol.rs#L4128) | `ReviewDecision`：`Approved`、`Denied`、`Abort`。带 execpolicy 修正的那支今天不读 |
+| [codex/codex-rs/core/src/tools/approvals.rs:25](../../../../codex/codex-rs/core/src/tools/approvals.rs#L25) | [codex/codex-rs/core/src/tools/approvals.rs:34](../../../../codex/codex-rs/core/src/tools/approvals.rs#L34) | `ApprovalAction::Shell` 的字段。后面的 `ExecCommand` 只看名字 |
+| [codex/codex-rs/core/src/tools/handlers/shell.rs:175](../../../../codex/codex-rs/core/src/tools/handlers/shell.rs#L175) | [codex/codex-rs/core/src/tools/handlers/shell.rs:178](../../../../codex/codex-rs/core/src/tools/handlers/shell.rs#L178) | shell 在真正执行前向 exec policy 要审批要求 |
+| [codex/codex-rs/core/src/exec_policy.rs:312](../../../../codex/codex-rs/core/src/exec_policy.rs#L312) | [codex/codex-rs/core/src/exec_policy.rs:316](../../../../codex/codex-rs/core/src/exec_policy.rs#L316) | 被上面那一行调用的函数签名。规则本身在第 10 章 |
 
 ## 教学代码导读
 

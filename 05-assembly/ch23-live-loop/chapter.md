@@ -40,14 +40,17 @@ Chat Completions 不叫 `function_call_output`。对应物是一条 `role: "tool
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/client_common.rs:18-36` | `Prompt`：input、tools、base instructions |
-| `codex/codex-rs/core/src/session/turn.rs:1097-1113` | `build_prompt` 把这几段装到一起 |
-| `codex/codex-rs/core/src/client.rs:1779-1831` | `ModelClientSession::stream` 把 Prompt 发给 provider |
-| `codex/codex-rs/codex-api/src/sse/responses.rs:327-473` | `process_responses_event` 把流事件分成文本、条目、完成 |
-| `codex/codex-rs/core/src/stream_events_utils.rs:287-389` | `handle_output_item_done` 执行工具或把错误写回 |
-| `codex/codex-rs/core/src/session/turn.rs:294-385` | `needs_follow_up` 为真就再采样 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/client_common.rs:18](../../../../codex/codex-rs/core/src/client_common.rs#L18) | [codex/codex-rs/core/src/client_common.rs:36](../../../../codex/codex-rs/core/src/client_common.rs#L36) | `Prompt`：`input`、`tools`、`base_instructions`。`output_schema` 今天不读 |
+| [codex/codex-rs/core/src/session/turn.rs:1143](../../../../codex/codex-rs/core/src/session/turn.rs#L1143) | [codex/codex-rs/core/src/session/turn.rs:1159](../../../../codex/codex-rs/core/src/session/turn.rs#L1159) | `build_prompt` 把这几段装到一起 |
+| [codex/codex-rs/core/src/client.rs:1794](../../../../codex/codex-rs/core/src/client.rs#L1794) | [codex/codex-rs/core/src/client.rs:1827](../../../../codex/codex-rs/core/src/client.rs#L1827) | `stream` 把 Prompt 发给 provider。本章的教学代码走的是 Chat Completions，协议不同，事件仍收成文本和工具调用 |
+| [codex/codex-rs/codex-api/src/sse/responses.rs:327](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L327) | [codex/codex-rs/codex-api/src/sse/responses.rs:342](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L342) | `process_responses_event`：文本增量、完成的条目 |
+| [codex/codex-rs/codex-api/src/sse/responses.rs:434](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L434) | [codex/codex-rs/codex-api/src/sse/responses.rs:443](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L443) | `response.completed` |
+| [codex/codex-rs/codex-api/src/sse/responses.rs:467](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L467) | [codex/codex-rs/codex-api/src/sse/responses.rs:472](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L472) | 不认识的事件跳过 |
+| [codex/codex-rs/core/src/stream_events_utils.rs:287](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L287) | [codex/codex-rs/core/src/stream_events_utils.rs:297](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L297) | `handle_output_item_done` 认出工具调用 |
+| [codex/codex-rs/core/src/stream_events_utils.rs:361](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L361) | [codex/codex-rs/core/src/stream_events_utils.rs:367](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L367) | 不能执行的调用写成回给模型的 output |
+| [codex/codex-rs/core/src/session/turn.rs:348](../../../../codex/codex-rs/core/src/session/turn.rs#L348) | [codex/codex-rs/core/src/session/turn.rs:349](../../../../codex/codex-rs/core/src/session/turn.rs#L349) | `needs_follow_up` 为真就再采样 |
 
 ## 对照本章代码
 

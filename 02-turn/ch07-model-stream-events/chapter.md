@@ -35,14 +35,15 @@ Provider 给的是一条 SSE 流，不是现成的 Rust 枚举。turn 循环只�
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/codex-api/src/sse/responses.rs:327` | `process_responses_event` |
-| `codex/codex-rs/codex-api/src/sse/responses.rs:339` | `output_text.delta` 臂 |
-| `codex/codex-rs/codex-api/src/sse/responses.rs:331` | `output_item.done` 臂 |
-| `codex/codex-rs/codex-api/src/sse/responses.rs:434` | `response.completed` 臂 |
-| `codex/codex-rs/codex-api/src/common.rs:74` | `ResponseEvent` 枚举 |
-| `codex/codex-rs/core/src/session/turn.rs:2287` | `Completed` 在循环里的处理 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/codex-api/src/sse/responses.rs:327](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L327) | [codex/codex-rs/codex-api/src/sse/responses.rs:342](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L342) | `process_responses_event`：`output_item.done` 和 `output_text.delta` |
+| [codex/codex-rs/codex-api/src/sse/responses.rs:387](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L387) | [codex/codex-rs/codex-api/src/sse/responses.rs:389](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L389) | `response.failed` 收成一条流错误。错误分类的后半段今天不读 |
+| [codex/codex-rs/codex-api/src/sse/responses.rs:434](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L434) | [codex/codex-rs/codex-api/src/sse/responses.rs:443](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L443) | `response.completed` 收成 `Completed`，带上 token 用量 |
+| [codex/codex-rs/codex-api/src/sse/responses.rs:467](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L467) | [codex/codex-rs/codex-api/src/sse/responses.rs:472](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L472) | 不认识的 `kind` 记一条 trace，返回 `None` |
+| [codex/codex-rs/codex-api/src/common.rs:76](../../../../codex/codex-rs/codex-api/src/common.rs#L76) | [codex/codex-rs/codex-api/src/common.rs:99](../../../../codex/codex-rs/codex-api/src/common.rs#L99) | `ResponseEvent` 里本章用到的几支。reasoning 变体今天不读 |
+| [codex/codex-rs/core/src/session/turn.rs:2341](../../../../codex/codex-rs/core/src/session/turn.rs#L2341) | [codex/codex-rs/core/src/session/turn.rs:2375](../../../../codex/codex-rs/core/src/session/turn.rs#L2375) | 采样循环里的 `Completed`：`end_turn` 为假就把 `needs_follow_up` 置上 |
+| [codex/codex-rs/core/src/session/turn.rs:2377](../../../../codex/codex-rs/core/src/session/turn.rs#L2377) | [codex/codex-rs/core/src/session/turn.rs:2384](../../../../codex/codex-rs/core/src/session/turn.rs#L2384) | `OutputTextDelta` 接着往当前条目上写。审查线程那支今天不读 |
 
 ## 教学代码导读
 

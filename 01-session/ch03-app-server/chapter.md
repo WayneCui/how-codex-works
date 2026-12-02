@@ -42,16 +42,16 @@ TUI 走 `AppServerSession`。`submit_op` 把用户输入变成 `turn/start` 发�
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/app-server-protocol/src/protocol/common.rs:215` | `ClientRequest` |
-| `codex/codex-rs/app-server-protocol/src/protocol/common.rs:822` | `turn/start` 方法名 |
-| `codex/codex-rs/app-server-protocol/src/protocol/common.rs:1412` | `ServerNotification` |
-| `codex/codex-rs/app-server-protocol/src/protocol/v2/turn.rs:71` | `TurnStartParams` |
-| `codex/codex-rs/exec/src/lib.rs:796` | `InProcessAppServerClient` 用法 |
-| `codex/codex-rs/exec/src/lib.rs:889` | 发 `turn/start` |
-| `codex/codex-rs/exec/src/lib.rs:962` | `next_event` 主循环 |
-| `codex/codex-rs/tui/src/app_server_session.rs:500` | TUI 侧 session |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/app-server-protocol/src/protocol/common.rs:215](../../../../codex/codex-rs/app-server-protocol/src/protocol/common.rs#L215) | [codex/codex-rs/app-server-protocol/src/protocol/common.rs:224](../../../../codex/codex-rs/app-server-protocol/src/protocol/common.rs#L224) | `ClientRequest`：标签是 `method`，带 `id` 和 `params` |
+| [codex/codex-rs/app-server-protocol/src/protocol/common.rs:831](../../../../codex/codex-rs/app-server-protocol/src/protocol/common.rs#L831) | [codex/codex-rs/app-server-protocol/src/protocol/common.rs:835](../../../../codex/codex-rs/app-server-protocol/src/protocol/common.rs#L835) | 方法名 `turn/start`，参数类型是 `TurnStartParams` |
+| [codex/codex-rs/app-server-protocol/src/protocol/common.rs:1426](../../../../codex/codex-rs/app-server-protocol/src/protocol/common.rs#L1426) | [codex/codex-rs/app-server-protocol/src/protocol/common.rs:1430](../../../../codex/codex-rs/app-server-protocol/src/protocol/common.rs#L1430) | `ServerNotification`：服务端主动推的事件。变体列表很长，先看这个枚举头 |
+| [codex/codex-rs/app-server-protocol/src/protocol/v2/turn.rs:71](../../../../codex/codex-rs/app-server-protocol/src/protocol/v2/turn.rs#L71) | [codex/codex-rs/app-server-protocol/src/protocol/v2/turn.rs:75](../../../../codex/codex-rs/app-server-protocol/src/protocol/v2/turn.rs#L75) | `TurnStartParams`：`thread_id` 和 `input`。后面的 metadata 今天不读 |
+| [codex/codex-rs/exec/src/lib.rs:801](../../../../codex/codex-rs/exec/src/lib.rs#L801) | [codex/codex-rs/exec/src/lib.rs:804](../../../../codex/codex-rs/exec/src/lib.rs#L804) | headless exec 启动 `InProcessAppServerClient` |
+| [codex/codex-rs/exec/src/lib.rs:925](../../../../codex/codex-rs/exec/src/lib.rs#L925) | [codex/codex-rs/exec/src/lib.rs:928](../../../../codex/codex-rs/exec/src/lib.rs#L928) | 发出 `turn/start` |
+| [codex/codex-rs/exec/src/lib.rs:991](../../../../codex/codex-rs/exec/src/lib.rs#L991) | [codex/codex-rs/exec/src/lib.rs:991](../../../../codex/codex-rs/exec/src/lib.rs#L991) | 主循环里的 `next_event` |
+| [codex/codex-rs/tui/src/app_server_session.rs:500](../../../../codex/codex-rs/tui/src/app_server_session.rs#L500) | [codex/codex-rs/tui/src/app_server_session.rs:502](../../../../codex/codex-rs/tui/src/app_server_session.rs#L502) | TUI 侧同样是 `next_event`，转手给自己的 client |
 
 ## 教学代码导读
 

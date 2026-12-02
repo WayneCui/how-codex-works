@@ -31,14 +31,14 @@
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/tools/orchestrator.rs:136-513` | `Orchestrator::run`：第一次尝试和拒绝后的第二次 |
-| `codex/codex-rs/core/src/tools/orchestrator.rs:301-337` | 只处理 `SandboxErr::Denied`，并先看 `escalate_on_failure` |
-| `codex/codex-rs/core/src/tools/orchestrator.rs:338-380` | `Never` / `OnRequest` 以及禁读路径直接返回拒绝 |
-| `codex/codex-rs/core/src/tools/orchestrator.rs:391-470` | 再审批，然后用 `SandboxType::None` 跑第二次 |
-| `codex/codex-rs/core/src/tools/sandboxing.rs:279-283` | `unsandboxed_execution_allowed` |
-| `codex/codex-rs/core/src/tools/sandboxing.rs:351-358` | `wants_no_sandbox_approval` |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/tools/orchestrator.rs:136](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L136) | [codex/codex-rs/core/src/tools/orchestrator.rs:146](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L146) | `Orchestrator::run` 的签名。第一次在沙箱里，拒绝之后才有第二次 |
+| [codex/codex-rs/core/src/tools/orchestrator.rs:302](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L302) | [codex/codex-rs/core/src/tools/orchestrator.rs:336](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L336) | 只处理 `SandboxErr::Denied`。`escalate_on_failure` 为假就停在这一次 |
+| [codex/codex-rs/core/src/tools/sandboxing.rs:279](../../../../codex/codex-rs/core/src/tools/sandboxing.rs#L279) | [codex/codex-rs/core/src/tools/sandboxing.rs:283](../../../../codex/codex-rs/core/src/tools/sandboxing.rs#L283) | 策略里有禁读路径时，不允许脱掉沙箱 |
+| [codex/codex-rs/core/src/tools/sandboxing.rs:351](../../../../codex/codex-rs/core/src/tools/sandboxing.rs#L351) | [codex/codex-rs/core/src/tools/sandboxing.rs:357](../../../../codex/codex-rs/core/src/tools/sandboxing.rs#L357) | 只有 `UnlessTrusted` 会主动要一次沙箱外批准。`Never` 和 `OnRequest` 这里是 `false` |
+| [codex/codex-rs/core/src/tools/orchestrator.rs:393](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L393) | [codex/codex-rs/core/src/tools/orchestrator.rs:414](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L414) | 第二次再审批。严格复查不沿用第一次的批准 |
+| [codex/codex-rs/core/src/tools/orchestrator.rs:432](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L432) | [codex/codex-rs/core/src/tools/orchestrator.rs:441](../../../../codex/codex-rs/core/src/tools/orchestrator.rs#L441) | 允许脱沙箱时，第二次用 `SandboxType::None` |
 
 ## 教学代码导读
 

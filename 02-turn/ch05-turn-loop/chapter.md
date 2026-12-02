@@ -41,12 +41,12 @@ loop:
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/session/turn.rs` | `run_turn` |
-| 同上 | sampling loop、tool 执行、`handle_output_item_done` |
-| `codex/codex-rs/core/src/session/turn_context.rs` | `TurnContext` |
-| `codex/codex-rs/core/src/stream_events_utils.rs` | `ResponseEvent` → `EventMsg` 映射 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/session/turn.rs:151](../../../../codex/codex-rs/core/src/session/turn.rs#L151) | [codex/codex-rs/core/src/session/turn.rs:175](../../../../codex/codex-rs/core/src/session/turn.rs#L175) | `run_turn` 的签名，以及采样前的 compact。函数体很长，循环在后面 |
+| [codex/codex-rs/core/src/session/turn.rs:348](../../../../codex/codex-rs/core/src/session/turn.rs#L348) | [codex/codex-rs/core/src/session/turn.rs:349](../../../../codex/codex-rs/core/src/session/turn.rs#L349) | 一轮采样结束后看 `needs_follow_up`，为真就再采样 |
+| [codex/codex-rs/core/src/session/turn_context.rs:115](../../../../codex/codex-rs/core/src/session/turn_context.rs#L115) | [codex/codex-rs/core/src/session/turn_context.rs:132](../../../../codex/codex-rs/core/src/session/turn_context.rs#L132) | `TurnContext` 开头：`sub_id`、`config`、`model_info`。cwd 在后面，今天先不读 |
+| [codex/codex-rs/core/src/stream_events_utils.rs:287](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L287) | [codex/codex-rs/core/src/stream_events_utils.rs:297](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L297) | `handle_output_item_done` 把一条模型输出交给 `build_tool_call` |
 
 ## 教学代码导读
 

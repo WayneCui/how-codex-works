@@ -38,12 +38,15 @@ Turn 层（`stream_events_utils`）把 `OutputTextDelta` 转成 `AgentMessageCon
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/client.rs` | `ModelClient` / `ModelClientSession` |
-| `codex/codex-rs/core/src/client_common.rs` | `Prompt` / `ResponseStream` |
-| `codex/codex-rs/codex-api/src/common.rs` | `ResponseEvent` |
-| `codex/codex-rs/codex-api/src/sse/responses.rs` | SSE 解析 → `ResponseEvent` |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/client.rs:253](../../../../codex/codex-rs/core/src/client.rs#L253) | [codex/codex-rs/core/src/client.rs:258](../../../../codex/codex-rs/core/src/client.rs#L258) | `ModelClient`。字段今天只看名字 |
+| [codex/codex-rs/core/src/client.rs:273](../../../../codex/codex-rs/core/src/client.rs#L273) | [codex/codex-rs/core/src/client.rs:276](../../../../codex/codex-rs/core/src/client.rs#L276) | `ModelClientSession`：一次 turn 一条，里面复用 websocket |
+| [codex/codex-rs/core/src/client.rs:1794](../../../../codex/codex-rs/core/src/client.rs#L1794) | [codex/codex-rs/core/src/client.rs:1827](../../../../codex/codex-rs/core/src/client.rs#L1827) | `stream`：`WireApi::Responses`，先走 websocket，失败再换 HTTP |
+| [codex/codex-rs/core/src/client_common.rs:18](../../../../codex/codex-rs/core/src/client_common.rs#L18) | [codex/codex-rs/core/src/client_common.rs:36](../../../../codex/codex-rs/core/src/client_common.rs#L36) | `Prompt`：`input`、`tools`、`base_instructions`。`output_schema` 今天不读 |
+| [codex/codex-rs/core/src/client_common.rs:104](../../../../codex/codex-rs/core/src/client_common.rs#L104) | [codex/codex-rs/core/src/client_common.rs:109](../../../../codex/codex-rs/core/src/client_common.rs#L109) | `ResponseStream` 是一条 `mpsc` 接收端 |
+| [codex/codex-rs/codex-api/src/common.rs:76](../../../../codex/codex-rs/codex-api/src/common.rs#L76) | [codex/codex-rs/codex-api/src/common.rs:99](../../../../codex/codex-rs/codex-api/src/common.rs#L99) | `ResponseEvent`：`Created`、`OutputItemDone`、`Completed`、`OutputTextDelta`。后面的 reasoning 变体今天不读 |
+| [codex/codex-rs/codex-api/src/sse/responses.rs:327](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L327) | [codex/codex-rs/codex-api/src/sse/responses.rs:342](../../../../codex/codex-rs/codex-api/src/sse/responses.rs#L342) | `process_responses_event` 按 `kind` 分发。先看 `output_item.done` 和 `output_text.delta` |
 
 ## 教学代码导读
 

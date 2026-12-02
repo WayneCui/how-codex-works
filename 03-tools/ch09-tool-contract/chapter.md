@@ -48,15 +48,16 @@ Mock 模型：若用户消息含 `"echo"` 或 `"add"`，第一轮返回对应 `f
 
 ## 对照真实源码
 
-| 路径 | 要点 |
-|------|------|
-| `codex-rs/tools/src/tool_definition.rs` | `ToolDefinition` 结构体 |
-| `codex-rs/tools/src/tool_spec.rs` | `ToolSpec` 枚举、`create_tools_json_for_responses_api` |
-| `codex-rs/tools/src/tool_call.rs` | 扩展工具侧的 `ToolCall` 宿主上下文 |
-| `codex-rs/tools/src/tool_executor.rs` | `ToolExecutor` trait、`ToolExposure` |
-| `codex-rs/core/src/tools/registry.rs` | `ToolRegistry`、hooks 与 dispatch trace |
-| `codex-rs/core/src/tools/router.rs` | `ToolRouter`、`ToolCall`、`build_tool_router` |
-| `codex-rs/core/src/tools/spec_plan.rs` | 从 step context 组装可见 tool 列表 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/tools/src/tool_definition.rs:7](../../../../codex/codex-rs/tools/src/tool_definition.rs#L7) | [codex/codex-rs/tools/src/tool_definition.rs:13](../../../../codex/codex-rs/tools/src/tool_definition.rs#L13) | `ToolDefinition`：名字、描述、输入 schema。`defer_loading` 今天不读 |
+| [codex/codex-rs/tools/src/tool_spec.rs:19](../../../../codex/codex-rs/tools/src/tool_spec.rs#L19) | [codex/codex-rs/tools/src/tool_spec.rs:29](../../../../codex/codex-rs/tools/src/tool_spec.rs#L29) | `ToolSpec`：`Function`、`Namespace`、`ToolSearch`。后面的 `WebSearch` 今天不读 |
+| [codex/codex-rs/tools/src/tool_executor.rs:15](../../../../codex/codex-rs/tools/src/tool_executor.rs#L15) | [codex/codex-rs/tools/src/tool_executor.rs:20](../../../../codex/codex-rs/tools/src/tool_executor.rs#L20) | `ToolExposure::Direct`：一开始就放进模型可见列表 |
+| [codex/codex-rs/tools/src/tool_executor.rs:49](../../../../codex/codex-rs/tools/src/tool_executor.rs#L49) | [codex/codex-rs/tools/src/tool_executor.rs:53](../../../../codex/codex-rs/tools/src/tool_executor.rs#L53) | `ToolExecutor`：`tool_name` 和 `spec` |
+| [codex/codex-rs/core/src/tools/registry.rs:326](../../../../codex/codex-rs/core/src/tools/registry.rs#L326) | [codex/codex-rs/core/src/tools/registry.rs:333](../../../../codex/codex-rs/core/src/tools/registry.rs#L333) | `ToolRegistry`：名字到 runtime 的表 |
+| [codex/codex-rs/core/src/tools/router.rs:38](../../../../codex/codex-rs/core/src/tools/router.rs#L38) | [codex/codex-rs/core/src/tools/router.rs:41](../../../../codex/codex-rs/core/src/tools/router.rs#L41) | `ToolRouter`：registry 加上模型可见的 specs |
+| [codex/codex-rs/core/src/tools/router.rs:128](../../../../codex/codex-rs/core/src/tools/router.rs#L128) | [codex/codex-rs/core/src/tools/router.rs:143](../../../../codex/codex-rs/core/src/tools/router.rs#L143) | `build_tool_call` 把 `FunctionCall` 收成一次 `ToolCall`。`ToolSearchCall` 今天不读 |
+| [codex/codex-rs/core/src/tools/spec_plan.rs:158](../../../../codex/codex-rs/core/src/tools/spec_plan.rs#L158) | [codex/codex-rs/core/src/tools/spec_plan.rs:165](../../../../codex/codex-rs/core/src/tools/spec_plan.rs#L165) | `build_tool_router` 从这一步的上下文装出可见列表。函数体今天不读 |
 
 真实 Router 还处理 ToolSearch、并行调用、extension tools；本章只保留 **function 工具的最小闭环**。
 

@@ -54,12 +54,15 @@ load_rollout_items(path)
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex-rs/rollout/src/recorder.rs` | `RolloutRecorder`, `load_rollout_items`, `get_rollout_history` |
-| `codex-rs/core/src/rollout/` | core 侧 rollout 集成、resume 入口 |
-| `codex-rs/protocol/src/protocol.rs` | `SessionMeta`, `RolloutItem`, `RolloutLine` |
-| `codex-rs/tui/src/session_resume.rs` | TUI resume picker |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/protocol/src/protocol.rs:3057](../../../../codex/codex-rs/protocol/src/protocol.rs#L3057) | [codex/codex-rs/protocol/src/protocol.rs:3066](../../../../codex/codex-rs/protocol/src/protocol.rs#L3066) | `SessionMeta` 开头：`id`、`forked_from_id`、`cwd`、`originator`。`parent_thread_id` 和后面的窗口字段今天不读 |
+| [codex/codex-rs/protocol/src/protocol.rs:3186](../../../../codex/codex-rs/protocol/src/protocol.rs#L3186) | [codex/codex-rs/protocol/src/protocol.rs:3199](../../../../codex/codex-rs/protocol/src/protocol.rs#L3199) | `RolloutItem`。标签是 `type`，内容是 payload。多出来的两个 `InterAgentCommunication` 只看名字 |
+| [codex/codex-rs/protocol/src/protocol.rs:3380](../../../../codex/codex-rs/protocol/src/protocol.rs#L3380) | [codex/codex-rs/protocol/src/protocol.rs:3386](../../../../codex/codex-rs/protocol/src/protocol.rs#L3386) | `RolloutLine`：时间、序号，然后摊平一笔 `RolloutItem` |
+| [codex/codex-rs/rollout/src/recorder.rs:85](../../../../codex/codex-rs/rollout/src/recorder.rs#L85) | [codex/codex-rs/rollout/src/recorder.rs:89](../../../../codex/codex-rs/rollout/src/recorder.rs#L89) | `RolloutRecorder`：一条发送通道加一个写任务 |
+| [codex/codex-rs/rollout/src/recorder.rs:982](../../../../codex/codex-rs/rollout/src/recorder.rs#L982) | [codex/codex-rs/rollout/src/recorder.rs:989](../../../../codex/codex-rs/rollout/src/recorder.rs#L989) | `load_rollout_items` 按行把文件读回 `RolloutItem`。解析细节今天不读 |
+| [codex/codex-rs/rollout/src/recorder.rs:1047](../../../../codex/codex-rs/rollout/src/recorder.rs#L1047) | [codex/codex-rs/rollout/src/recorder.rs:1054](../../../../codex/codex-rs/rollout/src/recorder.rs#L1054) | `get_rollout_history` 把这些条目收成恢复时用的 `InitialHistory` |
+| [codex/codex-rs/tui/src/session_resume.rs:107](../../../../codex/codex-rs/tui/src/session_resume.rs#L107) | [codex/codex-rs/tui/src/session_resume.rs:107](../../../../codex/codex-rs/tui/src/session_resume.rs#L107) | TUI 恢复前决定用哪个 cwd。选择器界面今天不读 |
 
 ## 教学代码导读
 

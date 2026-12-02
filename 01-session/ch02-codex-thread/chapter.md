@@ -39,12 +39,16 @@ Thread 创建时冻结一份配置（model、provider、cwd…）；`UserInput` 
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/codex_thread.rs` | `CodexThread` |
-| 同上 | `submit` / `next_event` / `ThreadConfigSnapshot` |
-| `codex/codex-rs/core/src/thread_manager.rs` | `ThreadManager`（创建/恢复 Thread） |
-| `codex/codex-rs/core/src/session/session.rs` | `Session`（active_turn、input_queue、tx_event） |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/codex_thread.rs:182](../../../../codex/codex-rs/core/src/codex_thread.rs#L182) | [codex/codex-rs/core/src/codex_thread.rs:189](../../../../codex/codex-rs/core/src/codex_thread.rs#L189) | `CodexThread`：`session`、`io`。`rollout_path` 今天不读 |
+| [codex/codex-rs/core/src/codex_thread.rs:64](../../../../codex/codex-rs/core/src/codex_thread.rs#L64) | [codex/codex-rs/core/src/codex_thread.rs:69](../../../../codex/codex-rs/core/src/codex_thread.rs#L69) | `ThreadConfigSnapshot` 开头：model、`approval_policy`。后面的 workspace 字段今天不读 |
+| [codex/codex-rs/core/src/codex_thread.rs:225](../../../../codex/codex-rs/core/src/codex_thread.rs#L225) | [codex/codex-rs/core/src/codex_thread.rs:227](../../../../codex/codex-rs/core/src/codex_thread.rs#L227) | `submit` 把 `Op` 交给 `io` |
+| [codex/codex-rs/core/src/codex_thread.rs:434](../../../../codex/codex-rs/core/src/codex_thread.rs#L434) | [codex/codex-rs/core/src/codex_thread.rs:436](../../../../codex/codex-rs/core/src/codex_thread.rs#L436) | `next_event` 从 `io` 取出下一个 `Event` |
+| [codex/codex-rs/core/src/thread_manager.rs:194](../../../../codex/codex-rs/core/src/thread_manager.rs#L194) | [codex/codex-rs/core/src/thread_manager.rs:197](../../../../codex/codex-rs/core/src/thread_manager.rs#L197) | `ThreadManager` 握着共享状态 |
+| [codex/codex-rs/core/src/thread_manager.rs:837](../../../../codex/codex-rs/core/src/thread_manager.rs#L837) | [codex/codex-rs/core/src/thread_manager.rs:844](../../../../codex/codex-rs/core/src/thread_manager.rs#L844) | `resume_thread_from_rollout` 的签名。函数体今天不读 |
+| [codex/codex-rs/core/src/session/session.rs:32](../../../../codex/codex-rs/core/src/session/session.rs#L32) | [codex/codex-rs/core/src/session/session.rs:32](../../../../codex/codex-rs/core/src/session/session.rs#L32) | `tx_event`：事件从这里送出去 |
+| [codex/codex-rs/core/src/session/session.rs:52](../../../../codex/codex-rs/core/src/session/session.rs#L52) | [codex/codex-rs/core/src/session/session.rs:53](../../../../codex/codex-rs/core/src/session/session.rs#L53) | `active_turn` 和 `input_queue`。前后的 MCP、代理字段今天不读 |
 
 ## 教学代码导读
 

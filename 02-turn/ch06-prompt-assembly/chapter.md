@@ -35,13 +35,13 @@
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/core/src/client_common.rs:18` | `Prompt` 的字段 |
-| `codex/codex-rs/core/src/session/turn.rs:1097` | `build_prompt` 组装 |
-| `codex/codex-rs/core/src/context_manager/history.rs:143` | `for_prompt` |
-| `codex/codex-rs/core/src/context_manager/history.rs:173` | base instructions 计入估算 |
-| `codex/codex-rs/core/src/context/user_instructions.rs:4` | AGENTS.md 片段的角色与标记 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/core/src/client_common.rs:18](../../../../codex/codex-rs/core/src/client_common.rs#L18) | [codex/codex-rs/core/src/client_common.rs:36](../../../../codex/codex-rs/core/src/client_common.rs#L36) | `Prompt`：`input`、`tools`、`parallel_tool_calls`、`base_instructions`。`output_schema` 今天不读 |
+| [codex/codex-rs/core/src/session/turn.rs:1143](../../../../codex/codex-rs/core/src/session/turn.rs#L1143) | [codex/codex-rs/core/src/session/turn.rs:1159](../../../../codex/codex-rs/core/src/session/turn.rs#L1159) | `build_prompt` 把这几段装进一个 `Prompt` |
+| [codex/codex-rs/core/src/context_manager/history.rs:143](../../../../codex/codex-rs/core/src/context_manager/history.rs#L143) | [codex/codex-rs/core/src/context_manager/history.rs:146](../../../../codex/codex-rs/core/src/context_manager/history.rs#L146) | `for_prompt`：历史变成模型可见的 `input` |
+| [codex/codex-rs/core/src/context_manager/history.rs:173](../../../../codex/codex-rs/core/src/context_manager/history.rs#L173) | [codex/codex-rs/core/src/context_manager/history.rs:187](../../../../codex/codex-rs/core/src/context_manager/history.rs#L187) | 估算只加 base instructions 和每条历史。`tools` 不在这个数里 |
+| [codex/codex-rs/core/src/context/user_instructions.rs:4](../../../../codex/codex-rs/core/src/context/user_instructions.rs#L4) | [codex/codex-rs/core/src/context/user_instructions.rs:20](../../../../codex/codex-rs/core/src/context/user_instructions.rs#L20) | AGENTS.md 片段角色是 `user`，标记是 `# AGENTS.md instructions` 和 `</INSTRUCTIONS>` |
 
 ## 教学代码导读
 

@@ -48,13 +48,17 @@ user message
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex-rs/cli/src/main.rs` | `clap` 子命令、`ExecCli` / `TuiCli` 分发 |
-| `codex-rs/tui/` | 全屏 UI、事件渲染、`session_resume` |
-| `codex-rs/exec/` | headless exec、JSON 事件输出 |
-| `codex-rs/rollout/src/recorder.rs` | 真实 RolloutRecorder |
-| `codex-rs/core/src/` | Session、compact、agents_md 等引擎逻辑 |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/cli/src/main.rs:105](../../../../codex/codex-rs/cli/src/main.rs#L105) | [codex/codex-rs/cli/src/main.rs:119](../../../../codex/codex-rs/cli/src/main.rs#L119) | `MultitoolCli`：默认是交互式 `TuiCli`，子命令另走 |
+| [codex/codex-rs/cli/src/main.rs:122](../../../../codex/codex-rs/cli/src/main.rs#L122) | [codex/codex-rs/cli/src/main.rs:126](../../../../codex/codex-rs/cli/src/main.rs#L126) | `Subcommand::Exec` 把参数交给 `ExecCli` |
+| [codex/codex-rs/cli/src/main.rs:958](../../../../codex/codex-rs/cli/src/main.rs#L958) | [codex/codex-rs/cli/src/main.rs:964](../../../../codex/codex-rs/cli/src/main.rs#L964) | `main` 进 `cli_main`。分发过程今天不读 |
+| [codex/codex-rs/exec/src/lib.rs:801](../../../../codex/codex-rs/exec/src/lib.rs#L801) | [codex/codex-rs/exec/src/lib.rs:804](../../../../codex/codex-rs/exec/src/lib.rs#L804) | headless 这边启动进程内的 app server 客户端 |
+| [codex/codex-rs/exec/src/lib.rs:925](../../../../codex/codex-rs/exec/src/lib.rs#L925) | [codex/codex-rs/exec/src/lib.rs:928](../../../../codex/codex-rs/exec/src/lib.rs#L928) | 发出 `turn/start` |
+| [codex/codex-rs/exec/src/lib.rs:991](../../../../codex/codex-rs/exec/src/lib.rs#L991) | [codex/codex-rs/exec/src/lib.rs:991](../../../../codex/codex-rs/exec/src/lib.rs#L991) | 然后在 `next_event` 上收事件 |
+| [codex/codex-rs/tui/src/app_server_session.rs:186](../../../../codex/codex-rs/tui/src/app_server_session.rs#L186) | [codex/codex-rs/tui/src/app_server_session.rs:186](../../../../codex/codex-rs/tui/src/app_server_session.rs#L186) | TUI 的 `AppServerSession` |
+| [codex/codex-rs/tui/src/app_server_session.rs:500](../../../../codex/codex-rs/tui/src/app_server_session.rs#L500) | [codex/codex-rs/tui/src/app_server_session.rs:502](../../../../codex/codex-rs/tui/src/app_server_session.rs#L502) | 它的 `next_event` |
+| [codex/codex-rs/rollout/src/recorder.rs:85](../../../../codex/codex-rs/rollout/src/recorder.rs#L85) | [codex/codex-rs/rollout/src/recorder.rs:89](../../../../codex/codex-rs/rollout/src/recorder.rs#L89) | 真实的 `RolloutRecorder`。写盘格式在第 20 章 |
 
 ## 教学代码导读
 

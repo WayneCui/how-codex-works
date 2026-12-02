@@ -50,15 +50,15 @@ release 构建里第一次 WS 重试的通知会被抑制，避免界面闪一�
 
 ## 对照真实源码
 
-| 路径 | 符号 |
-|------|------|
-| `codex/codex-rs/protocol/src/error.rs:175` | `CodexErr::is_retryable` |
-| `codex/codex-rs/core/src/responses_retry.rs:22` | `handle_retryable_response_stream_error` |
-| `codex/codex-rs/core/src/session/turn.rs:1156` | `run_sampling_request` 的 max_retries 循环 |
-| `codex/codex-rs/core/src/session/turn.rs:1183` | `ContextWindowExceeded` 直接返回 |
-| `codex/codex-rs/core/src/client.rs:1838` | `try_switch_fallback_transport` |
-| `codex/codex-rs/core/src/compact.rs:305` | compact 处理 context 超限 |
-| `codex/codex-rs/core/src/tools/router.rs:158` | 工具错误 `RespondToModel` vs `Fatal` |
+| 起点 | 停点 | 看什么 |
+|---|---|---|
+| [codex/codex-rs/protocol/src/error.rs:358](../../../../codex/codex-rs/protocol/src/error.rs#L358) | [codex/codex-rs/protocol/src/error.rs:396](../../../../codex/codex-rs/protocol/src/error.rs#L396) | `is_retryable`：窗口超限、配额、沙箱、Fatal 是 `false`；流、超时、连接失败是 `true` |
+| [codex/codex-rs/core/src/responses_retry.rs:22](../../../../codex/codex-rs/core/src/responses_retry.rs#L22) | [codex/codex-rs/core/src/responses_retry.rs:69](../../../../codex/codex-rs/core/src/responses_retry.rs#L69) | 次数用尽先换传输，否则退避，并打出 `Reconnecting...` |
+| [codex/codex-rs/core/src/session/turn.rs:1171](../../../../codex/codex-rs/core/src/session/turn.rs#L1171) | [codex/codex-rs/core/src/session/turn.rs:1180](../../../../codex/codex-rs/core/src/session/turn.rs#L1180) | `run_sampling_request` 的签名。重试循环在函数体里 |
+| [codex/codex-rs/core/src/session/turn.rs:1233](../../../../codex/codex-rs/core/src/session/turn.rs#L1233) | [codex/codex-rs/core/src/session/turn.rs:1243](../../../../codex/codex-rs/core/src/session/turn.rs#L1243) | `ContextWindowExceeded` 和 `UsageLimitReached` 直接返回，不再试 |
+| [codex/codex-rs/core/src/client.rs:1853](../../../../codex/codex-rs/core/src/client.rs#L1853) | [codex/codex-rs/core/src/client.rs:1863](../../../../codex/codex-rs/core/src/client.rs#L1863) | `try_switch_fallback_transport`：websocket 换成 HTTP |
+| [codex/codex-rs/core/src/compact.rs:309](../../../../codex/codex-rs/core/src/compact.rs#L309) | [codex/codex-rs/core/src/compact.rs:317](../../../../codex/codex-rs/core/src/compact.rs#L317) | compact 自己撞上窗口超限时，丢掉最老的一条历史再试 |
+| [codex/codex-rs/core/src/stream_events_utils.rs:361](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L361) | [codex/codex-rs/core/src/stream_events_utils.rs:367](../../../../codex/codex-rs/core/src/stream_events_utils.rs#L367) | 工具的 `RespondToModel` 写成 `FunctionCallOutput`。这是另一条路，不进上面的重试 |
 
 ## 教学代码导读
 
