@@ -1,61 +1,77 @@
 # 第 18 章 MCP 工具接入
 
+对照 `rust-v0.146.0`（`e363b08`）。
+
 ## 本章目标
 
-看清 MCP（Model Context Protocol）server 提供的工具，怎样被命名、注册，并和内置工具走同一个分发路径，最后变成 `function_call_output` 进历史。
+看清外部 MCP server 的工具怎样先被发布成一份冻结目录，再以 `mcp__` 名字和内置工具走同一条分发；调用前按服务器决定要不要审批。
 
 ## 问题动机
 
-第 9 章讲了内置工具的契约和分发。但 codex 还支持外部 MCP server，比如 filesystem、fetch。这些工具不是 Rust 代码写的，是独立进程提供的。它们怎样被模型看见、被调用、结果怎样回来？
+第 9 章的工具是进程内的。MCP 工具来自独立 server。模型看见的必须是某一刻已经连上的目录，不能一边刷新连接、一边拿着半份名单去采样。调用时，有的 server 可以直接跑，有的要先问人。
 
 ## 核心概念讲解
 
-### MCP 工具怎样命名
+### 名字仍是 `mcp__` 加两段
 
-MCP 工具的全名是三段拼出来的：
+`join_tool_name` 用 `__` 把 namespace 和工具名接上，`ensure_mcp_prefix` 在前面补 `mcp__`。filesystem 的 `read_file` 变成 `mcp__filesystem__read_file`。有一个特性开关可以去掉这段旧前缀；本章按默认前缀讲。
+
+### 线程上的状态在 `McpRuntime`，不在 `McpManager`
+
+`core/src/mcp.rs` 的 `McpManager` 解析配置、插件贡献和工具目录缓存。一个线程里会变的连接和目录在 `codex-mcp` 的 `McpRuntime`。
+
+`McpRuntimeInput` 装齐这一次要物化的配置。`replace` 在能复用旧连接时复用，然后 `publish` 用一次原子替换写下最新快照。已经发出去的 `McpBinding` 继续握着自己那份连接和目录，直到这次采样用完。
+
+### 采样看到的是冻结目录
+
+`McpBinding::tools()` 是这一次采样广告出去的目录。`turn.rs` 的 `built_tools` 读 `mcp.tools()`，每个 `ToolInfo` 交给 `McpHandler::new`，转成和内置工具同一个 `ToolSpec`，放进同一个 `ToolRouter`。分发只看名字。
+
+目录过期时，session 调用 `mark_mcp_runtime_dirty`。`refresh_mcp_if_dirty` 等正在进行的刷新结束，再发布下一份快照。正在用的那次绑定看不到这次刷新。
+
+### 调用前按服务器审批
+
+`handle_mcp_tool_call` 解析参数，再按 `McpToolApprovalPolicy` 决定。普通 server 的策略可以记住；选中的插件不能持久记住。拒绝则返回错误结果，不打到 server。放行之后，结果仍按 `call_id` 写成 `function_call_output`。
+
+启动失败、OAuth、预热 worker 和 elicitation 都挂在同一条发布链上，本章不展开。
 
 ```
-mcp__<namespace>__<tool_name>
+McpRuntimeInput
+  → replace / publish          原子替换最新快照
+    → McpBinding.tools()       这一次采样的冻结目录
+      → McpHandler → ToolRouter
+        → handle_mcp_tool_call  先审批，再调用
+          → function_call_output
 ```
-
-`mcp.rs` 里的 `ensure_mcp_prefix` 加 `mcp__` 前缀，`join_tool_name` 用双下划线把 namespace 和 tool name 连起来。比如 filesystem server 的 `read_file` 变成 `mcp__filesystem__read_file`。这样模型一眼能看出这是 MCP 工具，不会和内置工具重名。
-
-### `McpHandler` 把 MCP 工具变成 ToolSpec
-
-`McpHandler::new` 接收 MCP server 返回的工具定义，通过 `mcp_tool_to_responses_api_tool` 转成 `ToolSpec`。这个 spec 和内置工具的 spec 是同一个类型，所以模型看不见区别。
-
-### 合并进 ToolRouter
-
-`turn.rs` 的 `built_tools` 在每次采样前，把 `step_context.mcp_tools()` 和内置工具合并进同一个 `ToolRouter`。`ToolRouter::build_tool_call` 不区分来源，只看名字。所以 `mcp__filesystem__read_file` 和 `shell` 走的是同一个 `dispatch`。
-
-### 执行结果同样是 `function_call_output`
-
-MCP 工具执行完，结果和内置工具一样：按 `call_id` 写成 `function_call_output` 进历史。`needs_follow_up` 为真，外层循环再采样一次。MCP 只是工具来源不同，回路完全相同。
-
-### `McpManager` 管 server 生命周期
-
-`mcp.rs` 的 `McpManager` 负责启动配置里的 MCP server、保持连接、转发调用。它把「外部进程」包装成「可以调用的工具」，对上层透明。
 
 ## 对照真实源码
 
 | 路径 | 符号 |
 |------|------|
-| `codex/codex-rs/core/src/tools/handlers/mcp.rs:33` | `McpHandler` |
-| `codex/codex-rs/core/src/tools/handlers/mcp.rs:48` | `join_tool_name` |
-| `codex/codex-rs/core/src/tools/handlers/mcp.rs:59` | `ensure_mcp_prefix` |
-| `codex/codex-rs/core/src/tools/handlers/mcp.rs:67` | `ToolExecutor` 实现 |
-| `codex/codex-rs/core/src/session/turn.rs:1230` | `built_tools` 合并 mcp_tools |
-| `codex/codex-rs/core/src/tools/router.rs:111` | `build_tool_call` 统一入口 |
-| `codex/codex-rs/core/src/mcp.rs:53` | `McpManager` |
+| `codex-rs/core/src/tools/handlers/mcp.rs:48` | `join_tool_name` |
+| `codex-rs/core/src/tools/handlers/mcp.rs:59` | `ensure_mcp_prefix` |
+| `codex-rs/core/src/tools/handlers/mcp.rs:32` | `McpHandler` |
+| `codex-rs/codex-mcp/src/runtime.rs:51` | `McpRuntimeInput` |
+| `codex-rs/codex-mcp/src/runtime.rs:73` | `McpRuntime` |
+| `codex-rs/codex-mcp/src/runtime.rs:163` | `replace` |
+| `codex-rs/codex-mcp/src/runtime.rs:183` | `publish` |
+| `codex-rs/codex-mcp/src/binding.rs:30` | `McpBinding` |
+| `codex-rs/codex-mcp/src/binding.rs:79` | `tools`：冻结目录 |
+| `codex-rs/core/src/session/turn.rs:1278` | `built_tools` 读 `mcp.tools()` |
+| `codex-rs/core/src/session/mcp.rs:135` | `refresh_mcp_if_dirty` |
+| `codex-rs/core/src/session/mcp.rs:254` | `mark_mcp_runtime_dirty` |
+| `codex-rs/core/src/mcp_tool_call.rs:110` | `handle_mcp_tool_call` |
+| `codex-rs/core/src/mcp_tool_call.rs:1017` | `McpToolApprovalPolicy` |
+| `codex-rs/core/src/mcp.rs:54` | `McpManager`：配置与目录缓存 |
 
 ## 教学代码导读
 
 `code/src/index.ts`：
 
-1. `joinToolName` — `mcp__filesystem__read_file` 命名规则
-2. `ToolRegistry` — 内置和 MCP 工具混注册
-3. `handleOutputItemDone` — 同一条分发路径
-4. 演示：shell 和 MCP read_file 都变成 `function_call_output`
+1. `joinToolName` — 默认 `mcp__` 前缀
+2. `publish` — 发布后目录才可见；旧绑定保持旧目录
+3. `refreshIfDirty` — 标脏之后才换下一份快照
+4. `handleMcpCall` — `prompt` 的 server 被拒绝时不执行
+5. 内置 `shell` 与放行后的 MCP 工具都写成 `function_call_output`
 
 ## 运行方式
 
@@ -65,10 +81,10 @@ cd code && npm install && npx tsx src/index.ts
 
 ## 动手练习
 
-1. 再加一个 MCP server（比如 `fetch`），注册 `fetch_url` 工具，看命名和调用。
-2. 让模型同时调用内置 shell 和 MCP 工具，确认历史里两对 call/output 相邻。
-3. 把 MCP 工具的名字改成和内置工具一样（比如 `shell`），看 registry 覆盖还是报错。
+1. 再发布一个 `fetch` server 的 `fetch_url`，看名字和冻结目录。
+2. 在刷新之后用旧绑定再调用，确认它仍走旧目录。
+3. 把 `notes` 的审批从 `prompt` 改成 `allow`，看 `write_note` 会真正执行。
 
 ## 下一章预告
 
-工具来源到这里齐了。下一章看 `AGENTS.md` 怎样被发现，并有界地注进上下文。
+外部工具到这里能发布、能审批、能写回历史。下一章看 `AGENTS.md` 怎样被发现，并有界地注进上下文。

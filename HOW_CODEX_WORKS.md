@@ -84,7 +84,7 @@ CodexThread（会话 façade）
     → run_turn
       → Prompt → SSE → 重试
         → 命令分级 → 审批 → Guardian → 沙箱 → shell / apply_patch
-          → 结果回注 → MCP
+          → 结果回注 → MCP 发布冻结目录
             → AGENTS.md → Rollout → Compact
               → 迷你 CLI → 实况闭环
 ```
@@ -127,7 +127,7 @@ UI（TUI/IDE）只是 SQ/EQ 的又一个入口。
 | 15 | 沙箱拒绝后，满足条件才到沙箱外再跑一次。 |
 | 16 | apply_patch 先判断自动落地、询问或拒绝。 |
 | 17 | 工具结果写回历史，触发下一次采样。 |
-| 18 | MCP 工具用 `mcp__` 名字走进同一条分发。 |
+| 18 | MCP 先发布一份冻结目录，再用 `mcp__` 名字走进同一条分发；调用前按服务器审批。 |
 | 19 | AGENTS.md 有界发现与注入。 |
 | 20 | Rollout JSONL 支持审计与 resume。 |
 | 21 | Compact 在超预算时折叠历史。 |

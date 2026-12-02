@@ -9,7 +9,7 @@ ToolRouter
       → SandboxPolicy
         → shell / apply_patch
           → 结果回注 → 下一次采样
-            MCP 用 mcp__ 名字走进同一条分发
+            MCP 发布冻结目录后，用 mcp__ 名字走进同一条分发
 ```
 
 ### 契约与门禁
@@ -35,7 +35,7 @@ ToolRouter
 | 章 | 目录 | 这一章新加的机制 |
 |----|------|------------------|
 | 17 | [ch17-tool-results-to-sampling](./ch17-tool-results-to-sampling/chapter.md) | 工具结果写回历史，触发下一次采样 |
-| 18 | [ch18-mcp-tools](./ch18-mcp-tools/chapter.md) | MCP 工具用 `mcp__` 名字走进同一条分发 |
+| 18 | [ch18-mcp-tools](./ch18-mcp-tools/chapter.md) | MCP 先发布冻结目录，再以 `mcp__` 名字走进同一条分发 |
 
 读完应能默画这条安全管道。下一部分补上上下文：工具能执行并写回历史，项目说明、会话落盘和超预算折叠还没接上。
 

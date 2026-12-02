@@ -53,7 +53,7 @@
 | 15 | [ch15-sandbox-retry](./03-tools/ch15-sandbox-retry/) | 沙箱外重试 |
 | 16 | [ch16-apply-patch](./03-tools/ch16-apply-patch/) | apply_patch |
 | 17 | [ch17-tool-results-to-sampling](./03-tools/ch17-tool-results-to-sampling/) | 工具结果回注 |
-| 18 | [ch18-mcp-tools](./03-tools/ch18-mcp-tools/) | MCP 工具 |
+| 18 | [ch18-mcp-tools](./03-tools/ch18-mcp-tools/) | MCP 冻结目录与审批 |
 
 ### [第四部分 上下文](./04-context/)
 
